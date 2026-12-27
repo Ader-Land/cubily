@@ -1,0 +1,4 @@
+<resources>
+    <!-- src/theme/theme.ts içindeki "mat" ile aynı. -->
+    <color name="mat">#272C35</color>
+</resources>

@@ -4,8 +4,8 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Navigation } from './src/navigation/Navigation';
-import { loadSaved } from './src/storage/savedCubes';
-import { useTheme } from './src/theme/theme';
+import { loadSaved, useSaved } from './src/storage/savedCubes';
+import { applyTheme, useTheme } from './src/theme/theme';
 
 export default function App() {
   const { colors } = useTheme();
@@ -13,6 +13,8 @@ export default function App() {
   useEffect(() => {
     loadSaved().then(() => setReady(true));
   }, []);
+  const { theme } = useSaved().settings;
+  useEffect(() => applyTheme(theme), [theme]);
   return (
     <GestureHandlerRootView style={[styles.root, { backgroundColor: colors.mat }]}>
       <SafeAreaProvider>{ready && <Navigation />}</SafeAreaProvider>

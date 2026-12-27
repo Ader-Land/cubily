@@ -11,6 +11,7 @@ import { getSaved, type Mode, saveCube } from '../../storage/savedCubes';
 import { Txt } from '../../theme/Txt';
 import { useTheme } from '../../theme/theme';
 import { Header } from '../../ui/Header';
+import { Tiles } from '../../ui/Tiles';
 import { Controls } from '../../player/Controls';
 import { ModeSwitch } from './ModeSwitch';
 import { MoveStrip } from '../../player/MoveStrip';
@@ -99,18 +100,7 @@ export function SolutionScreen({ navigation, route }: ScreenProps<'Solution'>) {
           style={styles.stage}
         >
           <Txt variant="heading">{t(`${puzzle.id}.stages.${segment.stage}`)}</Txt>
-          <View style={styles.tiles}>
-            {puzzle.stages.map((id, i) => (
-              <View
-                key={id}
-                style={[
-                  styles.tile,
-                  { borderColor: colors.accent },
-                  i <= stageIndex && { backgroundColor: colors.accent },
-                ]}
-              />
-            ))}
-          </View>
+          <Tiles total={puzzle.stages.length} filled={stageIndex + 1} />
         </View>
         {hold && <Txt>{hold}</Txt>}
         <Txt>{say(segment.text)}</Txt>
@@ -207,7 +197,5 @@ const styles = StyleSheet.create({
   notesTall: { flexGrow: 0, height: 158 },
   notesContent: { gap: 4 },
   stage: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tiles: { flexDirection: 'row', gap: 3 },
-  tile: { width: 11, height: 11, borderRadius: 3, borderWidth: 1.5 },
   moves: { height: 82, gap: 8, justifyContent: 'flex-end', marginBottom: 14 },
 });

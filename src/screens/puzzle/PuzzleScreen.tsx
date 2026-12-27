@@ -11,6 +11,7 @@ import { useSaved } from '../../storage/savedCubes';
 import { useTheme } from '../../theme/theme';
 import { Choice } from '../../ui/Choice';
 import { Header } from '../../ui/Header';
+import { Tiles } from '../../ui/Tiles';
 import { unfinished } from '../home/progress';
 
 /** Bir küp türüyle yapılabilecekler. */
@@ -56,6 +57,7 @@ export function PuzzleScreen({ navigation, route }: ScreenProps<'Puzzle'>) {
         <Choice
           title={t('puzzle.learn')}
           detail={t('learn.progress', { done: lessonsDone, total: puzzle.lessons.length })}
+          aside={<Tiles total={puzzle.lessons.length} filled={lessonsDone} />}
           onPress={() => navigation.navigate('Learn', params)}
         />
         <View style={styles.pair}>

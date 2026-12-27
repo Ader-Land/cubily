@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 20, paddingBottom: 12 },
   track: { height: 5, borderRadius: 2.5, overflow: 'hidden' },
   fill: { height: 5 },
-  puzzle: { flex: 1, marginHorizontal: -20 },
+  puzzle: { flex: 1 },
   notes: { gap: 10, marginBottom: 20 },
   actions: { flexDirection: 'row', gap: 10 },
   grow: { flex: 1 },

@@ -7,9 +7,9 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { saveSettings, SPEEDS, useSaved } from '../storage/savedCubes';
 import { type Plan, segmentAt } from './plan';
 
-export const SPEEDS = [0.5, 1, 2] as const;
 const MS_PER_MOVE = 850;
 const EPSILON = 1e-4;
 
@@ -19,7 +19,7 @@ export function usePlayback(plan: Plan) {
   const hint = useSharedValue(true);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState<number>(1);
+  const { speed } = useSaved().settings;
   /** Süren animasyonun hedefi; duruyorsa tanımsız. */
   const target = useRef<number | undefined>(undefined);
   const count = plan.timeline.tokens.length;
@@ -38,7 +38,7 @@ export function usePlayback(plan: Plan) {
     setPlaying(false);
   }, []);
 
-  const run = (to: number, rate = speed) => {
+  const run = (to: number, rate: number = speed) => {
     const distance = Math.abs(to - clock.value);
     if (distance < EPSILON) {
       settle();
@@ -106,8 +106,8 @@ export function usePlayback(plan: Plan) {
   };
 
   const changeSpeed = () => {
-    const next = SPEEDS[(SPEEDS.indexOf(speed as 1) + 1) % SPEEDS.length];
-    setSpeed(next);
+    const next = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+    saveSettings({ speed: next });
     if (target.current !== undefined) {
       run(target.current, next);
     }

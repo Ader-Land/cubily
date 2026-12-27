@@ -1,6 +1,7 @@
 {
   "common": {
-    "back": "Geri"
+    "back": "Geri",
+    "cancel": "Vazgeç"
   },
   "home": {
     "title": "Küplerim"
@@ -53,8 +54,8 @@
     "previous": "Önceki hamle",
     "speed": "Hız {{value}}x",
     "speedHint": "Dönüş hızını değiştirir",
-    "resetView": "Görünümü düzelt",
-    "resetViewShort": "Düzelt",
+    "resetView": "Bakış açısını ortala",
+    "resetViewShort": "Ortala",
     "cube": "{{name}}. Sıradaki hamle: {{move}}. Bakış açısını değiştirmek için sürükle.",
     "cubeSolved": "{{name}}, çözülmüş.",
     "mode": "Çözüm türü",
@@ -190,7 +191,7 @@
         "second": "Harf tek başınaysa o yüzü, ona karşıdan bakınca saat yönünde çevir. R' ters yön, R2 iki kez demek."
       },
       "whiteCross": {
-        "goal": "Beyaz merkezin çevresine dört kenarı diz.",
+        "goal": "Dört beyaz kenarı yerine diz.",
         "first": "Küpü beyaz merkez altta, sarı merkez üstte tut. Bundan sonraki derslerde hep böyle kalacak.",
         "second": "Önce beyaz kenarları üstteki sarı merkezin çevresine diziyoruz (papatya), sonra tek tek alta indiriyoruz. Gri kareler şimdilik önemsiz."
       },
@@ -242,7 +243,9 @@
     "moves": "{{count}} hamle",
     "solved": "Çözdün! {{count}} hamle sürdü.",
     "howTo": "Karesinden sürükle, o katman döner. Boşluktan sürükle, küpün tamamı döner.",
-    "cube": "{{name}}. Katmanları çevirmek için karelerinden sürükle."
+    "cube": "{{name}}. Katmanları çevirmek için karelerinden sürükle.",
+    "askTitle": "Yeni küp karıştırılsın mı?",
+    "askDetail": "Çözmekte olduğun küp silinir, {{count}} hamlen gider."
   },
   "learn": {
     "title": "Dersler",
@@ -263,6 +266,23 @@
     "allDone": "Bütün dersleri bitirdin. Artık {{name}} çözebilirsin.",
     "back": "Derslere dön",
     "nextLesson": "Sonraki ders",
-    "half": "Yarısı oldu, aynı yöne bir kez daha çevir."
+    "half": "Yarısı oldu, aynı yöne bir kez daha çevir.",
+    "nextUp": "Sıradaki ders"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "theme": "Görünüm",
+    "system": "Telefonla aynı",
+    "light": "Açık",
+    "dark": "Koyu",
+    "speed": "Dönüş hızı",
+    "speedHint": "Çözümler ve ders örnekleri bu hızda oynar.",
+    "speeds": [
+      "Yavaş",
+      "Normal",
+      "Hızlı"
+    ],
+    "vibrate": "Titreşim",
+    "vibrateHint": "Katmanı çevirince ve küpü çözünce telefon hafifçe titrer."
   }
 }

@@ -25,6 +25,7 @@ import { usePuzzleAngle } from '../../render/usePuzzleAngle';
 import { getSaved, saveCube } from '../../storage/savedCubes';
 import { Txt } from '../../theme/Txt';
 import { useTheme } from '../../theme/theme';
+import { Button } from '../../ui/Button';
 import { Header } from '../../ui/Header';
 import { FaceTabs } from './FaceTabs';
 import { Palette } from './Palette';
@@ -203,36 +204,18 @@ export function EntryScreen({ navigation, route }: ScreenProps<'Entry'>) {
         onPick={color => update(paint(puzzle, entry, color))}
       />
       <View style={styles.actions}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: entry.past.length === 0 }}
+        <Button
+          label={t('entry.undo')}
           disabled={entry.past.length === 0}
           onPress={() => update(undo(entry))}
-          style={({ pressed }) => [
-            styles.undo,
-            { backgroundColor: colors.raised },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Txt variant="label" quiet={entry.past.length === 0}>
-            {t('entry.undo')}
-          </Txt>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !canSolve }}
+        />
+        <Button
+          main
+          label={t('entry.solve')}
           disabled={!canSolve}
           onPress={solve}
-          style={({ pressed }) => [
-            styles.solve,
-            { backgroundColor: canSolve ? colors.accent : colors.raised },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Txt variant="label" quiet={!canSolve} style={canSolve && { color: colors.onAccent }}>
-            {t('entry.solve')}
-          </Txt>
-        </Pressable>
+          style={styles.solve}
+        />
       </View>
     </SafeAreaView>
   );
@@ -245,7 +228,5 @@ const styles = StyleSheet.create({
   notesContent: { gap: 4, paddingBottom: 8 },
   issue: { borderLeftWidth: 4, paddingLeft: 12, minHeight: 32, justifyContent: 'center' },
   actions: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  undo: { height: 52, paddingHorizontal: 20, borderRadius: 12, justifyContent: 'center' },
-  solve: { flex: 1, height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.65 },
+  solve: { flex: 1 },
 });

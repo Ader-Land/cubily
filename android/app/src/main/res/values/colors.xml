@@ -1,0 +1,5 @@
+<resources>
+    <!-- src/theme/theme.ts içindeki "mat" ile aynı. -->
+    <color name="mat">#DEE3EA</color>
+    <color name="icon">#5A2A86</color>
+</resources>

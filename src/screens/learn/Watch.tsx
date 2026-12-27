@@ -79,7 +79,7 @@ export function Watch({ puzzle, lessonCase, view, angle, onNext }: CaseProps) {
 }
 
 const styles = StyleSheet.create({
-  puzzle: { flex: 1, marginHorizontal: -20 },
+  puzzle: { flex: 1 },
   notes: { flexGrow: 0, maxHeight: 124 },
   moves: { gap: 8, marginTop: 10, marginBottom: 14 },
   next: { marginTop: 12 },

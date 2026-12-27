@@ -6,6 +6,7 @@ import { PuzzlePlay } from '../../render/PuzzlePlay';
 import { useBoard } from '../../render/useBoard';
 import { Txt } from '../../theme/Txt';
 import { Button } from '../../ui/Button';
+import { buzz, tick } from '../../ui/haptics';
 import { judge } from './practice';
 import type { CaseProps } from './Watch';
 
@@ -49,12 +50,14 @@ export function Try({ puzzle, lessonCase, view, angle, onNext }: CaseProps) {
     }
     const { result, amount } = judge(puzzle.core, moves[now.index], now.amount, token);
     if (result === 'wrong') {
+      buzz();
       now.extra = [token];
       setNote({ made: token, right: false });
       setReverting(true);
       timer.current = setTimeout(revert, WRONG_MS);
       return;
     }
+    tick();
     now.amount = amount;
     setNote(result === 'partial' ? { made: token, right: true } : undefined);
     if (result === 'done') {

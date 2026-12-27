@@ -13,6 +13,7 @@ jest.mock('react-native-reanimated', () => {
     useDerivedValue: compute => ({ value: compute() }),
     useAnimatedReaction: () => {},
     withTiming: value => value,
+    withDelay: (_, value) => value,
     cancelAnimation: () => {},
   };
 });

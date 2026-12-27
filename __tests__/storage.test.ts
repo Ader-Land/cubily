@@ -2,9 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { cube3 } from '../src/puzzles/cube3';
 import { blankState } from '../src/puzzles/entry';
 import { unfinished } from '../src/screens/home/progress';
-import { getSaved, loadSaved, saveCube, saveLessonDone, savePlay } from '../src/storage/savedCubes';
+import { getSaved, loadSaved, saveCube, saveLessonDone, savePlay, saveSettings } from '../src/storage/savedCubes';
 
 const { solved } = cube3.core;
+const settings = { theme: 'system', speed: 1, vibrate: true };
+const EMPTY = { cubes: {}, play: {}, lessons: {}, last: undefined, settings };
 
 test('kaydedilen küp yeniden açılınca geri gelir', async () => {
   saveCube('cube3', { state: solved, solution: { mode: 'teaching', index: 12, total: 90 } });
@@ -14,7 +16,7 @@ test('kaydedilen küp yeniden açılınca geri gelir', async () => {
   expect(getSaved().last).toBe('cube3');
   saveCube('cube3');
   await loadSaved();
-  expect(getSaved()).toEqual({ cubes: {}, play: {}, lessons: {}, last: undefined });
+  expect(getSaved()).toEqual(EMPTY);
 });
 
 test.each([
@@ -26,11 +28,11 @@ test.each([
 ])('bozuk kayıt uygulamayı durdurmaz', async text => {
   await AsyncStorage.setItem('cubes', text);
   await loadSaved();
-  expect(getSaved()).toEqual({ cubes: {}, play: {}, lessons: {}, last: undefined });
+  expect(getSaved()).toEqual(EMPTY);
 });
 
 test('oyun ve biten dersler geri gelir, tanınmayan ders atılır', async () => {
-  const played = { state: cube3.core.apply(solved, 'R U'), moves: 2, scrambled: true };
+  const played = { state: cube3.core.apply(solved, 'R U'), moves: 2, history: ['R', 'U'], scrambled: true };
   savePlay('cube3', played);
   saveLessonDone('cube3', 'whiteCross');
   saveLessonDone('cube3', 'basics');
@@ -39,6 +41,15 @@ test('oyun ve biten dersler geri gelir, tanınmayan ders atılır', async () => 
   await loadSaved();
   expect(getSaved().play).toEqual({ cube3: played });
   expect(getSaved().lessons).toEqual({ cube3: ['basics', 'whiteCross'] });
+  // Geçmişi olmayan eski kayıt ve tanınmayan hamle, oyunu bozmaz.
+  for (const history of [undefined, ['R', 'Q7']]) {
+    await AsyncStorage.setItem('cubes', JSON.stringify({ play: { cube3: { ...played, history } } }));
+    await loadSaved();
+    expect(getSaved().play.cube3).toEqual({ ...played, history: [] });
+  }
+  savePlay('cube3', played);
+  saveLessonDone('cube3', 'basics');
+  saveLessonDone('cube3', 'whiteCross');
   // Küpü silmek dersleri ve oyunu silmez.
   saveCube('cube3');
   await loadSaved();
@@ -65,4 +76,17 @@ test('yarım kalan işi tanır', () => {
   expect(unfinished(cube3, { state: solved })?.screen).toBe('Entry');
   expect(at(5)?.screen).toBe('Solution');
   expect(at(20)).toBeUndefined();
+});
+
+test('ayarlar geri gelir, tanınmayan değerin yerine varsayılan konur', async () => {
+  saveSettings({ theme: 'dark', vibrate: false });
+  saveSettings({ speed: 2 });
+  await loadSaved();
+  expect(getSaved().settings).toEqual({ theme: 'dark', speed: 2, vibrate: false });
+  await AsyncStorage.setItem(
+    'cubes',
+    JSON.stringify({ settings: { theme: 'pembe', speed: 40, vibrate: 'evet' } }),
+  );
+  await loadSaved();
+  expect(getSaved().settings).toEqual(settings);
 });

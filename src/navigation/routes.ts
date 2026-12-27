@@ -19,12 +19,13 @@ export type Routes = {
   Learn: PuzzleParams;
   Lesson: PuzzleParams & { lessonId: string };
   Play: PuzzleParams;
+  Settings: undefined;
 };
 
 export type ScreenProps<Name extends keyof Routes> = NativeStackScreenProps<Routes, Name>;
 
 export function puzzleOf(
-  route: RouteProp<Routes, Exclude<keyof Routes, 'Home'>>,
+  route: RouteProp<Routes, Exclude<keyof Routes, 'Home' | 'Settings'>>,
 ): PuzzleDefinition {
   const { puzzleId } = route.params;
   const puzzle = puzzles.find(p => p.id === puzzleId);

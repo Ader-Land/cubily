@@ -3,6 +3,7 @@ import ReactTestRenderer, {
   act,
   type ReactTestInstance,
 } from 'react-test-renderer';
+import { Appearance, Vibration } from 'react-native';
 import App from '../App';
 import { seededRandom } from '../src/engine/random';
 import { cube3 } from '../src/puzzles/cube3';
@@ -138,6 +139,17 @@ test('serbest oyunda hamleler sayılır, geri alınır ve çözülünce haber ve
   expect(shows('0 hamle')).toBe(true);
   const { state } = getSaved().play.cube3;
   expect(cube3.core.isSolved(state)).toBe(false);
+  // Hamle yapılmışken karıştırmak önce sorar.
+  await turn('R');
+  await press('Karıştır');
+  expect(shows('Yeni küp karıştırılsın mı?')).toBe(true);
+  await press('Vazgeç');
+  expect(shows('Yeni küp karıştırılsın mı?')).toBe(false);
+  // Ekrandan çıkıp dönünce de geri alınabilir.
+  await press('Geri');
+  await press('Serbest oyna');
+  await press('Geri al');
+  expect(getSaved().play.cube3.state).toEqual(state);
   // Uygulama kapansa da küp kaldığı gibi durur.
   await act(async () => app.unmount());
   await open();
@@ -150,10 +162,17 @@ test('serbest oyunda hamleler sayılır, geri alınır ve çözülünce haber ve
     ),
   );
   expect(shows(/^Çözdün! \d+ hamle sürdü\.$/)).toBe(true);
+  // Biten oyunda kaybolacak bir şey yoktur, sormadan karıştırır.
+  await press('Karıştır');
+  expect(shows('0 hamle')).toBe(true);
+  await turn('R');
+  await press('Karıştır');
+  await press('Karıştır');
+  expect(shows('0 hamle')).toBe(true);
 }, 30000);
 
 test('ders izlenir, elle yapılır ve tamamlanınca işaretlenir', async () => {
-  expect(shows('0/8 ders tamam')).toBe(true);
+  expect(button('3x3 Küp. 0/8 ders tamam')).toBeTruthy();
   await press('3x3 Küp');
   await press('Öğren');
   await press('Ders 1, Hamleler');
@@ -185,3 +204,43 @@ test('ders izlenir, elle yapılır ve tamamlanınca işaretlenir', async () => {
   expect(shows('Beyaz artı')).toBe(true);
   expect(shows('Başla')).toBe(true);
 }, 30000);
+
+test('ana sayfa sıradaki derse götürür', async () => {
+  // Önceki testte ilk ders bitti.
+  expect(shows('Beyaz artı: Dört beyaz kenarı yerine diz.')).toBe(true);
+  await press('Sıradaki ders');
+  expect(shows('Başla')).toBe(true);
+});
+
+test('ayarlar hemen işler ve hatırlanır', async () => {
+  const scheme = jest.spyOn(Appearance, 'setColorScheme').mockImplementation(() => {});
+  const vibrate = jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {});
+  vibrate.mockClear();
+  await press('Ayarlar');
+  await press('Koyu');
+  expect(scheme).toHaveBeenLastCalledWith('dark');
+  await press('Telefonla aynı');
+  expect(scheme).toHaveBeenLastCalledWith('auto');
+  await press('Hızlı');
+
+  const [vibrates] = app.root.findAll(n => typeof n.props.onValueChange === 'function');
+  await act(async () => vibrates.props.onValueChange(false));
+  expect(vibrate).not.toHaveBeenCalled();
+  await press('3x3 Küp');
+  await press('Serbest oyna');
+  await turn('R');
+  expect(vibrate).not.toHaveBeenCalled();
+  await act(async () => vibrates.props.onValueChange(true));
+  await turn('R');
+  expect(vibrate).toHaveBeenCalledTimes(2);
+
+  await act(async () => app.unmount());
+  await open();
+  expect(getSaved().settings).toEqual({ theme: 'system', speed: 2, vibrate: true });
+  await press('Sıradaki ders');
+  await press('Başla');
+  expect(shows('2x')).toBe(true);
+  // Oynatırken değiştirilen hız da hatırlanır.
+  await press('Hız 2x');
+  expect(getSaved().settings.speed).toBe(0.5);
+});

@@ -1,4 +1,5 @@
-import { useColorScheme } from 'react-native';
+import { Appearance, useColorScheme } from 'react-native';
+import type { Settings } from '../storage/savedCubes';
 
 /**
  * Zemin, küp çözenlerin kullandığı serin gri mattır. Vurgu rengi mordur, çünkü küpün
@@ -39,5 +40,9 @@ export function useTheme(): { colors: Colors; dark: boolean } {
   const isDark = useColorScheme() === 'dark';
   return { colors: isDark ? dark : light, dark: isDark };
 }
+
+/** Telefonun temasını izler ya da seçilen temada kalır. */
+export const applyTheme = (theme: Settings['theme']): void =>
+  Appearance.setColorScheme(theme === 'system' ? 'auto' : theme);
 
 export const fonts = { regular: 'Lexend-Regular', strong: 'Lexend-SemiBold' } as const;

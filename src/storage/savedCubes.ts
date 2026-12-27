@@ -26,8 +26,20 @@ export interface SavedCube {
 export interface PlayedCube {
   state: State;
   moves: number;
+  /** Geri alınabilecek hamleler, sondakiler en yeni. */
+  history: readonly string[];
   /** Karıştırıldı mı? Çözülünce kutlanır. */
   scrambled: boolean;
+}
+
+export const THEMES = ['system', 'light', 'dark'] as const;
+export const SPEEDS = [0.5, 1, 2] as const;
+
+export interface Settings {
+  theme: (typeof THEMES)[number];
+  /** Çözümler ve örnekler bu hızda oynar. */
+  speed: (typeof SPEEDS)[number];
+  vibrate: boolean;
 }
 
 export interface Saved {
@@ -37,9 +49,11 @@ export interface Saved {
   play: Readonly<Record<string, PlayedCube>>;
   /** Küp türüne göre biten dersler. */
   lessons: Readonly<Record<string, readonly string[]>>;
+  settings: Settings;
 }
 
-const EMPTY: Saved = { cubes: {}, play: {}, lessons: {} };
+const DEFAULTS: Settings = { theme: 'system', speed: 1, vibrate: true };
+const EMPTY: Saved = { cubes: {}, play: {}, lessons: {}, settings: DEFAULTS };
 let saved = EMPTY;
 const listeners = new Set<() => void>();
 
@@ -50,6 +64,14 @@ function readSolution(raw: any): SolutionProgress | undefined {
   return known && isCount(raw.index) && isCount(raw.total)
     ? { mode: raw.mode, index: raw.index, total: raw.total }
     : undefined;
+}
+
+function readSettings(raw: any): Settings {
+  return {
+    theme: THEMES.find(x => x === raw?.theme) ?? DEFAULTS.theme,
+    speed: SPEEDS.find(x => x === raw?.speed) ?? DEFAULTS.speed,
+    vibrate: typeof raw?.vibrate === 'boolean' ? raw.vibrate : DEFAULTS.vibrate,
+  };
 }
 
 /** Bu küp türüne ait, renkleri `lowest` ve üstü olan bir durum mu? */
@@ -80,14 +102,23 @@ function read(text: string | null): Saved {
     }
     const played = raw?.play?.[id];
     if (fits(puzzle, played?.state, 0) && isCount(played.moves)) {
-      play[id] = { state: played.state, moves: played.moves, scrambled: played.scrambled === true };
+      const { turns } = puzzle.core;
+      const known = Array.isArray(played.history) && played.history.every((x: any) => turns.has(x));
+      play[id] = {
+        ...{ state: played.state, moves: played.moves, scrambled: played.scrambled === true },
+        history: known ? played.history : [],
+      };
     }
     const done: unknown = raw?.lessons?.[id];
     if (Array.isArray(done)) {
       lessons[id] = puzzle.lessons.map(l => l.id).filter(l => done.includes(l));
     }
   }
-  return { cubes, play, lessons, last: raw?.last in cubes ? raw.last : undefined };
+  return {
+    ...{ cubes, play, lessons },
+    last: raw?.last in cubes ? raw.last : undefined,
+    settings: readSettings(raw?.settings),
+  };
 }
 
 function set(next: Saved): void {
@@ -125,6 +156,9 @@ export function saveLessonDone(id: string, lesson: string): void {
     save({ lessons: { ...saved.lessons, [id]: [...done, lesson] } });
   }
 }
+
+export const saveSettings = (changes: Partial<Settings>): void =>
+  save({ settings: { ...saved.settings, ...changes } });
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);

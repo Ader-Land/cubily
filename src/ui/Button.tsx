@@ -28,7 +28,12 @@ export function Button({ label, onPress, disabled = false, main, style }: Button
         style,
       ]}
     >
-      <Txt variant="label" quiet={disabled} style={strong && { color: colors.onAccent }}>
+      <Txt
+        variant="label"
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.15}
+        quiet={disabled}
+        style={strong && { color: colors.onAccent }}>
         {label}
       </Txt>
     </Pressable>
