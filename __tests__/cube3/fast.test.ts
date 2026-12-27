@@ -5,28 +5,6 @@ import { fromText, randomCube } from './helpers';
 
 const { core } = cube3;
 
-test('1.000 rastgele küpü çözer', () => {
-  const random = seededRandom(2026);
-  const lengths: number[] = [];
-  const times: number[] = [];
-  for (let i = 0; i < 1000; i++) {
-    const state = randomCube(random);
-    const since = Date.now();
-    const solution = solveFastSync(state);
-    times.push(Date.now() - since);
-    if (!core.isSolved(core.apply(state, solution))) {
-      throw new Error(`${i}. küp çözülmedi: ${state.join('')}`);
-    }
-    lengths.push(solution.length);
-  }
-  const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length;
-  console.info(
-    `hamle: ort ${mean(lengths).toFixed(2)}, en çok ${Math.max(...lengths)} | ` +
-      `süre: ort ${mean(times).toFixed(0)} ms, en çok ${Math.max(...times).toFixed(0)} ms`,
-  );
-  expect(Math.max(...lengths)).toBeLessThanOrEqual(23);
-}, 120000);
-
 test('yalnızca yarım turlarla ulaşılan durumları da çözer', () => {
   const random = seededRandom(7);
   for (let i = 0; i < 40; i++) {

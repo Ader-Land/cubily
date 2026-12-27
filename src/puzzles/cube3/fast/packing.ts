@@ -5,6 +5,9 @@ export interface PackedTables {
   flipSlice: string;
   cornerSlice: string;
   edgeSlice: string;
+  twistMoves: string;
+  flipMoves: string;
+  sliceMoves: string;
   cornerMoves: string;
   edgeMoves: string;
 }
@@ -75,10 +78,5 @@ export function packUint16(values: Uint16Array): Uint8Array {
   return bytes;
 }
 
-export function unpackUint16(bytes: Uint8Array): Uint16Array {
-  const values = new Uint16Array(bytes.length / 2);
-  for (let i = 0; i < values.length; i++) {
-    values[i] = bytes[i * 2] | (bytes[i * 2 + 1] << 8);
-  }
-  return values;
-}
+/** Baytlar küçük uç önce yazılır; telefonların ve bilgisayarların işlemcileri de öyle okur. */
+export const unpackUint16 = (bytes: Uint8Array): Uint16Array => new Uint16Array(bytes.buffer);

@@ -1,10 +1,7 @@
 import type { State } from '../../../engine/types';
 import { applyCubieMove, type Cubies, toCubies } from '../cubies';
 import {
-  buildFlipMoves,
   buildSlice4Moves,
-  buildSliceMoves,
-  buildTwistMoves,
   CUBIE_MOVES,
   edge8Of,
   FLIP_SIZE,
@@ -23,25 +20,59 @@ import {
 } from './coordinates';
 import { decodeBase64, type PackedTables, unpackDistances, unpackUint16 } from './packing';
 
-function loadTables() {
-  const packed: PackedTables = require('./tables.json');
-  const distances = (text: string, length: number) => unpackDistances(decodeBase64(text), length);
-  return {
-    twistMoves: buildTwistMoves(),
-    flipMoves: buildFlipMoves(),
-    sliceMoves: buildSliceMoves(),
-    slice4Moves: buildSlice4Moves(),
-    cornerMoves: unpackUint16(decodeBase64(packed.cornerMoves)),
-    edgeMoves: unpackUint16(decodeBase64(packed.edgeMoves)),
-    twistSlice: distances(packed.twistSlice, TWIST_SIZE * SLICE_SIZE),
-    flipSlice: distances(packed.flipSlice, FLIP_SIZE * SLICE_SIZE),
-    cornerSlice: distances(packed.cornerSlice, PERM8_SIZE * PERM4_SIZE),
-    edgeSlice: distances(packed.edgeSlice, PERM8_SIZE * PERM4_SIZE),
-  };
+interface Tables {
+  twistMoves: Uint16Array;
+  flipMoves: Uint16Array;
+  sliceMoves: Uint16Array;
+  slice4Moves: Uint16Array;
+  cornerMoves: Uint16Array;
+  edgeMoves: Uint16Array;
+  twistSlice: Uint8Array;
+  flipSlice: Uint8Array;
+  cornerSlice: Uint8Array;
+  edgeSlice: Uint8Array;
 }
 
-let cached: ReturnType<typeof loadTables> | undefined;
-const getTables = () => (cached ??= loadTables());
+let cached: Tables | undefined;
+
+/** Tabloları bir kez açar. Telefonda bir iki saniye sürer; her `yield` ekrana sıra bırakır. */
+function* loadTables(): Generator<void, Tables> {
+  if (cached) {
+    return cached;
+  }
+  const packed: PackedTables = require('./tables.json');
+  const moves = (text: string) => unpackUint16(decodeBase64(text));
+  const distances = (text: string, length: number) => unpackDistances(decodeBase64(text), length);
+  const twistMoves = moves(packed.twistMoves);
+  const flipMoves = moves(packed.flipMoves);
+  const sliceMoves = moves(packed.sliceMoves);
+  const slice4Moves = buildSlice4Moves();
+  yield;
+  const cornerMoves = moves(packed.cornerMoves);
+  yield;
+  const edgeMoves = moves(packed.edgeMoves);
+  yield;
+  const twistSlice = distances(packed.twistSlice, TWIST_SIZE * SLICE_SIZE);
+  yield;
+  const flipSlice = distances(packed.flipSlice, FLIP_SIZE * SLICE_SIZE);
+  yield;
+  const cornerSlice = distances(packed.cornerSlice, PERM8_SIZE * PERM4_SIZE);
+  yield;
+  const edgeSlice = distances(packed.edgeSlice, PERM8_SIZE * PERM4_SIZE);
+  cached = {
+    twistMoves,
+    flipMoves,
+    sliceMoves,
+    slice4Moves,
+    cornerMoves,
+    edgeMoves,
+    twistSlice,
+    flipSlice,
+    cornerSlice,
+    edgeSlice,
+  };
+  return cached;
+}
 
 const PHASE2_COUNT = PHASE2_MOVES.length;
 const faceOf = (move: number) => Math.floor(move / 3);
@@ -86,12 +117,13 @@ class Search {
   best: number[] | undefined;
   private nodes = 0;
   private readonly path: number[] = [];
-  private readonly tables = getTables();
+  private readonly tables: Tables;
   private readonly start: Cubies;
   private readonly options: SearchOptions;
 
-  constructor(start: Cubies, options: SearchOptions) {
+  constructor(start: Cubies, tables: Tables, options: SearchOptions) {
     this.start = start;
+    this.tables = tables;
     this.options = options;
   }
 
@@ -245,14 +277,21 @@ class Search {
 
 const toTokens = (moves: readonly number[]) => moves.map(m => MOVE_TOKENS[m]);
 
+function* solve(state: State, options: Partial<SearchOptions>): Generator<void, string[]> {
+  const tables = yield* loadTables();
+  const search = new Search(toCubies(state), tables, { ...DEFAULTS, ...options });
+  yield* search.run();
+  return toTokens(search.best!);
+}
+
 /** Durum önceden doğrulanmış olmalı. */
 export function solveFastSync(state: State, options: Partial<SearchOptions> = {}): string[] {
-  const search = new Search(toCubies(state), { ...DEFAULTS, ...options });
-  const steps = search.run();
-  while (!steps.next().done) {
-    // Beklemeden devam.
+  const steps = solve(state, options);
+  let step = steps.next();
+  while (!step.done) {
+    step = steps.next();
   }
-  return toTokens(search.best!);
+  return step.value;
 }
 
 const SLICE_MS = 8;
@@ -264,14 +303,15 @@ export async function solveFastAsync(
   options: Partial<SearchOptions> = {},
 ): Promise<string[]> {
   await pause();
-  const search = new Search(toCubies(state), { ...DEFAULTS, ...options });
+  const steps = solve(state, options);
   let since = Date.now();
-  const steps = search.run();
-  while (!steps.next().done) {
+  let step = steps.next();
+  while (!step.done) {
     if (Date.now() - since > SLICE_MS) {
       await pause();
       since = Date.now();
     }
+    step = steps.next();
   }
-  return toTokens(search.best!);
+  return step.value;
 }

@@ -18,6 +18,8 @@ import { encodeBase64, packDistances, packUint16, type PackedTables } from './pa
 
 /** Hesabı uzun süren tabloları üretir. Uygulama bunu çalıştırmaz, hazır dosyayı okur. */
 export function buildPackedTables(): PackedTables {
+  const twist = buildTwistMoves();
+  const flip = buildFlipMoves();
   const slice = buildSliceMoves();
   const slice4 = buildSlice4Moves();
   const corner = buildCornerMoves();
@@ -29,10 +31,13 @@ export function buildPackedTables(): PackedTables {
       packDistances(buildDistances(PERM8_SIZE, moves, PERM4_SIZE, slice4, PHASE2_MOVES.length)),
     );
   return {
-    twistSlice: phase1(TWIST_SIZE, buildTwistMoves()),
-    flipSlice: phase1(FLIP_SIZE, buildFlipMoves()),
+    twistSlice: phase1(TWIST_SIZE, twist),
+    flipSlice: phase1(FLIP_SIZE, flip),
     cornerSlice: phase2(corner),
     edgeSlice: phase2(edge),
+    twistMoves: encodeBase64(packUint16(twist)),
+    flipMoves: encodeBase64(packUint16(flip)),
+    sliceMoves: encodeBase64(packUint16(slice)),
     cornerMoves: encodeBase64(packUint16(corner)),
     edgeMoves: encodeBase64(packUint16(edge)),
   };
