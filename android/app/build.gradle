@@ -85,6 +85,12 @@ android {
         versionCode 1
         versionName "1.0"
     }
+    externalNativeBuild {
+        cmake {
+            // CMake 3.22 ile gelen Ninja, Windows'ta 260 karakterden uzun yollarda hata verir.
+            version = "4.1.2"
+        }
+    }
     signingConfigs {
         debug {
             storeFile file('debug.keystore')
