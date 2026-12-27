@@ -27,6 +27,10 @@ export interface TeachingStep {
 export interface PuzzleDefinition {
   id: string;
   name: Message;
+  /** Renkler girilirken ve çözüme başlarken küpün nasıl tutulacağı. */
+  hold: Message;
+  /** Hamlenin sözle anlatımı. */
+  describeTurn(token: string): Message;
   core: PuzzleCore;
   /** Yüz sırasıyla renkler. */
   colors: readonly { id: string; hex: string }[];

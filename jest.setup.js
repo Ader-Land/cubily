@@ -1,0 +1,32 @@
+/* globals jest */
+// Çizim ve hareket kütüphanelerinin cihaz kodu testlerde yoktur; yerlerine sahteleri konur.
+jest.mock('react-native-worklets', () => ({ scheduleOnRN: (run, ...args) => run(...args) }));
+jest.mock('react-native-reanimated', () => {
+  const { useRef } = require('react');
+  return {
+    Easing: {},
+    ReduceMotion: {},
+    useSharedValue: value => useRef({ value }).current,
+    useDerivedValue: compute => ({ value: compute() }),
+    useAnimatedReaction: () => {},
+    withTiming: value => value,
+  };
+});
+jest.mock('react-native-gesture-handler', () => ({
+  GestureDetector: ({ children }) => children,
+  GestureHandlerRootView: 'GestureHandlerRootView',
+  usePanGesture: () => ({}),
+}));
+jest.mock('@shopify/react-native-skia', () => ({
+  Canvas: 'Canvas',
+  Picture: 'Picture',
+  createPicture: () => null,
+  Skia: {},
+  PaintStyle: {},
+  StrokeCap: {},
+  StrokeJoin: {},
+}));
+jest.mock('react-native-safe-area-context', () => ({
+  SafeAreaProvider: ({ children }) => children,
+  SafeAreaView: 'SafeAreaView',
+}));

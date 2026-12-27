@@ -17,6 +17,8 @@ function assertValid(state: State): void {
 export const cube3: PuzzleDefinition = {
   id: 'cube3',
   name: { key: 'cube3.name' },
+  hold: { key: 'cube3.hold' },
+  describeTurn: token => ({ key: `cube3.turns.${token}` }),
   core: cube3Core,
   colors: COLOR_IDS.map((id, face) => ({ id, hex: HEX[face] })),
   scrambleFamilies: ['U', 'R', 'F', 'D', 'L', 'B'],
