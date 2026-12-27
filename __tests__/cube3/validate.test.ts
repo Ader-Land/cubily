@@ -71,8 +71,8 @@ describe.each([
 test('fazla ve eksik rengi sayar', () => {
   const issues = cube3.validate(edit(core.solved, d => (d[0] = 1)));
   expect(issues.map(i => i.params)).toEqual([
-    { color: 'white', count: 8, expected: 9 },
     { color: 'red', count: 10, expected: 9 },
+    { color: 'white', count: 8, expected: 9 },
   ]);
 });
 
@@ -99,6 +99,6 @@ test('çözücüler geçersiz küpü reddeder', async () => {
 test('hata metinleri Türkçe ve eksiksiz yazılır', async () => {
   const i18n = createInstance();
   await i18n.init({ lng: 'tr', resources: { tr: { translation: tr } } });
-  const [, red] = cube3.validate(edit(core.solved, d => (d[0] = 1)));
+  const [red] = cube3.validate(edit(core.solved, d => (d[0] = 1)));
   expect(i18n.t(red.key, { ...red.params })).toBe('10 kırmızı kare var, 9 olmalı.');
 });

@@ -1,49 +1,70 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
-import { useSharedValue, withTiming } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import type { Message, PuzzleDefinition } from '../../puzzles/types';
-import { DEFAULT_PITCH, DEFAULT_YAW } from '../../render/camera';
+import { puzzleOf, type ScreenProps } from '../../navigation/routes';
+import type { Message } from '../../puzzles/types';
+import { DEFAULT_ANGLE } from '../../render/camera';
 import { PuzzleView } from '../../render/PuzzleView';
+import { usePuzzleAngle } from '../../render/usePuzzleAngle';
+import { getSaved, type Mode, saveCube } from '../../storage/savedCubes';
 import { Txt } from '../../theme/Txt';
 import { useTheme } from '../../theme/theme';
+import { Header } from '../../ui/Header';
 import { Controls } from './Controls';
 import { ModeSwitch } from './ModeSwitch';
 import { MoveStrip } from './MoveStrip';
 import { planFast, segmentAt } from './plan';
 import { usePlayback } from './usePlayback';
-import { type Mode, useSolutions } from './useSolutions';
+import { useSolutions } from './useSolutions';
 
-const FULL_TURN = 2 * Math.PI;
-
-export function SolutionScreen({ puzzle }: { puzzle: PuzzleDefinition }) {
-  const { colors, dark } = useTheme();
+/** Kullanıcının girdiği küpün ya da rastgele bir küpün çözümünü oynatır. */
+export function SolutionScreen({ navigation, route }: ScreenProps<'Solution'>) {
+  const puzzle = puzzleOf(route);
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const say = ({ key, params }: Message) => t(key, { ...params });
 
-  const { start, plans, shuffle } = useSolutions(puzzle);
-  const [mode, setMode] = useState<Mode>(puzzle.solveFast ? 'fast' : 'teaching');
+  const [own] = useState(() => (route.params.own ? getSaved().cubes[puzzle.id] : undefined));
+  const { start, plans, shuffle } = useSolutions(puzzle, own?.state);
+  const [mode, setMode] = useState<Mode>(
+    own?.solution?.mode ?? (puzzle.solveFast ? 'fast' : 'teaching'),
+  );
   const idle = React.useMemo(() => planFast(puzzle, start, []), [puzzle, start]);
   const plan = plans?.[mode] ?? idle;
   const { tokens } = plan.timeline;
   const player = usePlayback(plan);
   const { index } = player;
 
-  const yaw = useSharedValue(DEFAULT_YAW);
-  const pitch = useSharedValue(DEFAULT_PITCH);
+  const { yaw, pitch, lookAt } = usePuzzleAngle();
   const [viewMoved, setViewMoved] = useState(false);
   const resetView = () => {
-    // En yakın tam tura döner, küp boşuna fırıl fırıl dönmez.
-    const rounds = Math.round((yaw.value - DEFAULT_YAW) / FULL_TURN);
-    yaw.value = withTiming(DEFAULT_YAW + rounds * FULL_TURN);
-    pitch.value = withTiming(DEFAULT_PITCH);
+    lookAt(DEFAULT_ANGLE);
     setViewMoved(false);
   };
 
   const segment = segmentAt(plan.segments, index);
   const ready = plans !== undefined;
   const solved = ready && !segment;
+  const total = tokens.length;
+
+  // Yarım bırakılan çözüm kaldığı hamleden açılır, sonra her hamlede yeri kaydedilir.
+  const { jump } = player;
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!own || !ready) {
+      return;
+    }
+    if (!resumed.current) {
+      resumed.current = true;
+      const place = Math.min(own.solution?.index ?? 0, total);
+      if (place > 0) {
+        jump(place);
+        return;
+      }
+    }
+    saveCube(puzzle.id, { state: start, solution: { mode, index, total } });
+  }, [own, ready, puzzle, start, mode, index, total, jump]);
   const move = segment && say(puzzle.describeTurn(tokens[index]));
   const name = say(puzzle.name);
   const modes = (['fast', 'teaching'] as const).filter(m => m === 'teaching' || puzzle.solveFast);
@@ -99,27 +120,25 @@ export function SolutionScreen({ puzzle }: { puzzle: PuzzleDefinition }) {
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.mat }]}>
-      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-      <View style={styles.header}>
-        <Txt variant="title" accessibilityRole="header">
-          {name}
-        </Txt>
-        <Pressable
-          accessibilityRole="button"
-          disabled={!ready}
-          onPress={() => {
-            player.jump(0);
-            shuffle();
-          }}
-          style={({ pressed }) => [
-            styles.shuffle,
-            { backgroundColor: colors.raised },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Txt variant="label">{t('solution.shuffle')}</Txt>
-        </Pressable>
-      </View>
+      <Header
+        title={name}
+        onBack={navigation.goBack}
+        action={
+          own
+            ? {
+                label: t('solution.edit'),
+                onPress: () => navigation.popTo('Entry', { puzzleId: puzzle.id, own: true }),
+              }
+            : {
+                label: t('solution.shuffle'),
+                disabled: !ready,
+                onPress: () => {
+                  player.jump(0);
+                  shuffle();
+                },
+              }
+        }
+      />
       <ModeSwitch
         modes={modes}
         selected={mode}
@@ -183,14 +202,6 @@ export function SolutionScreen({ puzzle }: { puzzle: PuzzleDefinition }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 20, paddingBottom: 12 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-  },
-  shuffle: { paddingHorizontal: 14, height: 44, borderRadius: 10, justifyContent: 'center' },
-  pressed: { opacity: 0.65 },
   puzzle: { flex: 1, marginHorizontal: -20 },
   notes: { flexGrow: 0, height: 56 },
   notesTall: { flexGrow: 0, height: 158 },

@@ -14,7 +14,42 @@ export interface Camera {
 export const DEFAULT_YAW = -0.62;
 export const DEFAULT_PITCH = 0.5;
 export const MAX_PITCH = 1.35;
+/** Bir yüze bakarken üstteki komşusu da görünsün diye verilen eğim. */
+const FACE_TILT = 0.3;
 const DISTANCE_IN_RADII = 5.5;
+
+export interface Angle {
+  yaw: number;
+  pitch: number;
+}
+
+export const DEFAULT_ANGLE: Angle = { yaw: DEFAULT_YAW, pitch: DEFAULT_PITCH };
+
+function angleTowards([x, y, z]: readonly number[], tilt: number): Angle {
+  const steepest = Math.PI / 2 - FACE_TILT;
+  const length = Math.hypot(x, y, z);
+  const upright = Math.hypot(x, z) < 1e-6;
+  return {
+    yaw: upright ? 0 : Math.atan2(-x, z),
+    pitch: Math.max(-steepest, Math.min(steepest, Math.asin(y / length) + tilt)),
+  };
+}
+
+/** Yüzü öne getiren bakış. Üst ve alt yüzde ön yüz ekranın altında ve üstünde kalır. */
+export const faceAngle = (normal: readonly number[]): Angle => angleTowards(normal, FACE_TILT);
+
+/** Bir parçanın bütün çıkartmalarını birlikte gösteren bakış. */
+export const pieceAngle = (normals: readonly (readonly number[])[]): Angle =>
+  normals.length === 1
+    ? faceAngle(normals[0])
+    : angleTowards(
+        [0, 1, 2].map(axis => normals.reduce((sum, n) => sum + n[axis], 0)),
+        0,
+      );
+
+/** Aynı yöne bakan açılardan `from` açısına en yakını; küp boşuna fırıl fırıl dönmez. */
+export const nearestAngle = (angle: number, from: number): number =>
+  angle + Math.round((from - angle) / (2 * Math.PI)) * 2 * Math.PI;
 
 export function createCamera(
   yaw: number,

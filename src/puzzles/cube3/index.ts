@@ -1,7 +1,7 @@
 import type { State } from '../../engine/types';
 import { InvalidStateError, type PuzzleDefinition } from '../types';
-import { COLOR_IDS, cube3Core } from './core';
-import { solveFastAsync } from './fast/solver';
+import { COLOR_IDS, cube3Core, FACE } from './core';
+import { prepareFast, solveFastAsync } from './fast/solver';
 import { CUBE3_STAGES, solveTeachingCube3 } from './teaching';
 import { validateCube3 } from './validate';
 
@@ -21,10 +21,16 @@ export const cube3: PuzzleDefinition = {
   describeTurn: token => ({ key: `cube3.turns.${token}` }),
   core: cube3Core,
   colors: COLOR_IDS.map((id, face) => ({ id, hex: HEX[face] })),
+  entryFaces: (['F', 'R', 'B', 'L', 'U', 'D'] as const).map(id => ({
+    face: FACE[id],
+    name: { key: `cube3.faces.${id}.name` },
+    hold: { key: `cube3.faces.${id}.hold` },
+  })),
   scrambleFamilies: ['U', 'R', 'F', 'D', 'L', 'B'],
   scrambleLength: 25,
   stages: CUBE3_STAGES,
   validate: validateCube3,
+  prepareFast,
   solveFast: async state => {
     assertValid(state);
     return solveFastAsync(state);

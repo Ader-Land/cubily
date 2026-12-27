@@ -24,6 +24,15 @@ export interface TeachingStep {
   focus: readonly number[];
 }
 
+/** Renk girişinde sırayla gösterilen yüz. */
+export interface EntryFace {
+  /** `Geometry.faces` içindeki sırası. */
+  face: number;
+  name: Message;
+  /** Bu yüze bakarken küpün nasıl tutulacağı. */
+  hold: Message;
+}
+
 export interface PuzzleDefinition {
   id: string;
   name: Message;
@@ -34,12 +43,15 @@ export interface PuzzleDefinition {
   core: PuzzleCore;
   /** Yüz sırasıyla renkler. */
   colors: readonly { id: string; hex: string }[];
+  entryFaces: readonly EntryFace[];
   /** Karıştırmada kullanılan katmanlar. */
   scrambleFamilies: readonly string[];
   scrambleLength: number;
   stages: readonly string[];
   /** Sorun yoksa boş liste. */
   validate(state: State): ValidationIssue[];
+  /** Kısa çözüm için gereken veriyi önceden yükler; ilk çözüm bekletmez. */
+  prepareFast?(): Promise<void>;
   /** Kısa çözüm. Uzun hesabı parçalara böler, ekranı dondurmaz. */
   solveFast?(state: State): Promise<string[]>;
   /** İnsan yöntemiyle, açıklamalı çözüm. */

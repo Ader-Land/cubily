@@ -16,6 +16,8 @@ jest.mock('react-native-gesture-handler', () => ({
   GestureDetector: ({ children }) => children,
   GestureHandlerRootView: 'GestureHandlerRootView',
   usePanGesture: () => ({}),
+  useTapGesture: () => ({}),
+  useCompetingGestures: () => ({}),
 }));
 jest.mock('@shopify/react-native-skia', () => ({
   Canvas: 'Canvas',
@@ -27,6 +29,18 @@ jest.mock('@shopify/react-native-skia', () => ({
   StrokeJoin: {},
 }));
 jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaProvider: ({ children }) => children,
+  ...require('react-native-safe-area-context/jest/mock').default,
   SafeAreaView: 'SafeAreaView',
 }));
+jest.mock('@react-native-async-storage/async-storage', () => {
+  const files = new Map();
+  return {
+    __esModule: true,
+    default: {
+      getItem: async key => files.get(key) ?? null,
+      setItem: async (key, value) => {
+        files.set(key, value);
+      },
+    },
+  };
+});

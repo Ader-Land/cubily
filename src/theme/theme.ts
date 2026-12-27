@@ -13,6 +13,7 @@ const light = {
   onAccent: '#FFFFFF',
   body: '#17191E',
   bodyInside: '#3A3F49',
+  blank: '#5C6472',
   key: '#F3F5F8',
   onKey: '#1C2029',
   keyOff: '#4A505C',

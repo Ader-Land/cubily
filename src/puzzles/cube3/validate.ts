@@ -20,12 +20,13 @@ export function validateCube3(state: State): ValidationIssue[] {
       counts.push({
         key: 'cube3.issues.colorCount',
         params: { color: COLOR_IDS[color], count: places.length, expected: PER_COLOR },
-        stickers: places,
+        // Eksik rengin nerede olması gerektiği bilinmez; fazla olanlardan biri yanlıştır.
+        stickers: places.length > PER_COLOR ? places : [],
       });
     }
   }
   if (counts.length > 0) {
-    return counts;
+    return counts.sort((a, b) => b.stickers.length - a.stickers.length);
   }
 
   const repeated = CENTERS.filter(a => CENTERS.some(b => a !== b && state[a] === state[b]));

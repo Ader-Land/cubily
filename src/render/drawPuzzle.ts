@@ -29,6 +29,8 @@ export interface PuzzleModel {
 export interface PuzzleStyle {
   body: Rgb;
   inside: Rgb;
+  /** Rengi henüz girilmemiş çıkartma. */
+  blank: Rgb;
   mark: Rgb;
   markEdge: Rgb;
 }
@@ -235,7 +237,7 @@ export function drawPuzzle(
 
     for (const i of seen) {
       const tile = roundedPolygon(project(camera, place(faces[i].tile)));
-      const color = colors[state[i]];
+      const color = colors[state[i]] ?? style.blank;
       fill.setColor(rgba(color, brightness(camera, place(faces[i].normal))));
       canvas.drawPath(tile, fill);
       if (focus.includes(i)) {

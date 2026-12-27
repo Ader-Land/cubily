@@ -1,4 +1,39 @@
 {
+  "common": {
+    "back": "Geri"
+  },
+  "home": {
+    "title": "Küplerim"
+  },
+  "progress": {
+    "continue": "Kaldığın yerden devam et",
+    "entry": "Renk girişi, {{done}}/{{total}} kare",
+    "check": "Renkler girildi, çözüm bekliyor",
+    "solution": "Çözüm, {{index}}/{{total}} hamle"
+  },
+  "puzzle": {
+    "solve": "Küpümü çöz",
+    "solveHint": "Renkleri gir, çözümünü adım adım izle.",
+    "random": "Rastgele küp",
+    "randomHint": "Karışık bir küpün çözümünü izle."
+  },
+  "entry": {
+    "title": "Renkleri gir",
+    "undo": "Geri al",
+    "clear": "Temizle",
+    "solve": "Çözümü göster",
+    "left": "{{count}} kare kaldı",
+    "ready": "Renkler tamam",
+    "readyHint": "Bu küp çözülebilir. Bir kareyi değiştirmek için üstüne dokun.",
+    "problem": "Renklerde bir sorun var",
+    "problemHint": "Yanlış kareye, sonra doğru renge dokun.",
+    "showIssue": "Yerini gösterir",
+    "color": "{{color}}, {{count}} kare kaldı",
+    "colorOver": "{{color}}, {{count}} kare fazla",
+    "face": "{{name}} yüz, {{done}}/{{total}} kare boyalı",
+    "cube": "{{name}} yüz. Seçili kare: {{place}}. Kare seçmek için dokun, küpü çevirmek için sürükle.",
+    "cubeIdle": "{{name}}. Kare seçmek için dokun, küpü çevirmek için sürükle."
+  },
   "solution": {
     "fast": "Kısa",
     "teaching": "Öğretici",
@@ -20,7 +55,8 @@
     "resetViewShort": "Düzelt",
     "cube": "{{name}}. Sıradaki hamle: {{move}}. Bakış açısını değiştirmek için sürükle.",
     "cubeSolved": "{{name}}, çözülmüş.",
-    "mode": "Çözüm türü"
+    "mode": "Çözüm türü",
+    "edit": "Renkleri düzenle"
   },
   "colors": {
     "white": "beyaz",
@@ -33,6 +69,32 @@
   "cube3": {
     "name": "3x3 Küp",
     "hold": "Küpü beyaz üstte, yeşil önde olacak şekilde tut.",
+    "faces": {
+      "F": {
+        "name": "Ön",
+        "hold": "Yeşil merkez sana, beyaz merkez yukarı baksın."
+      },
+      "R": {
+        "name": "Sağ",
+        "hold": "Kırmızı merkez sana, beyaz merkez yukarı baksın."
+      },
+      "B": {
+        "name": "Arka",
+        "hold": "Mavi merkez sana, beyaz merkez yukarı baksın."
+      },
+      "L": {
+        "name": "Sol",
+        "hold": "Turuncu merkez sana, beyaz merkez yukarı baksın."
+      },
+      "U": {
+        "name": "Üst",
+        "hold": "Beyaz merkez sana, mavi merkez yukarı baksın."
+      },
+      "D": {
+        "name": "Alt",
+        "hold": "Sarı merkez sana, yeşil merkez yukarı baksın."
+      }
+    },
     "turns": {
       "U": "Üst katı sola çevir",
       "U2": "Üst katı iki kez çevir",

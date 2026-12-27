@@ -1,9 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
+import type { Mode } from '../../storage/savedCubes';
 import { Txt } from '../../theme/Txt';
 import { useTheme } from '../../theme/theme';
-import type { Mode } from './useSolutions';
+
 
 interface ModeSwitchProps {
   modes: readonly Mode[];

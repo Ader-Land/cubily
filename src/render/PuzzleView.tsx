@@ -1,78 +1,37 @@
-import { Canvas, createPicture, Picture } from '@shopify/react-native-skia';
-import React, { useMemo } from 'react';
-import { StyleSheet, type StyleProp, View, type ViewStyle } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import { type SharedValue, useDerivedValue, useSharedValue } from 'react-native-reanimated';
+import React from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
+import {
+  GestureDetector,
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+} from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import type { PuzzleDefinition } from '../puzzles/types';
-import { useTheme } from '../theme/theme';
-import { MAX_PITCH } from './camera';
-import { drawPuzzle, type PuzzleModel, type PuzzleStyle, toRgb } from './drawPuzzle';
-import { buildFaces } from './mesh';
-import type { Timeline } from './timeline';
+import { createCamera, MAX_PITCH } from './camera';
+import { stickerAt } from './pick';
+import { PuzzlePicture, type PuzzlePictureProps, useMesh } from './PuzzlePicture';
 
 const RADIANS_PER_POINT = 0.009;
+/** Dokunurken parmak biraz kayar; bundan kısa hareket sürükleme sayılmaz. */
+const TAP_SLOP = 12;
 
-export interface PuzzleViewProps {
-  puzzle: PuzzleDefinition;
-  timeline: Timeline;
-  /** `Timeline` üzerindeki yer: tam sayı hamlenin başı, kesir dönüşün ilerleyişi. */
-  clock: SharedValue<number>;
-  hint: SharedValue<boolean>;
-  yaw: SharedValue<number>;
-  pitch: SharedValue<number>;
+export interface PuzzleViewProps extends Omit<PuzzlePictureProps, 'size'> {
   onTurned?: () => void;
+  /** Verilirse çıkartmalara dokunulabilir. */
+  onPick?: (sticker: number) => void;
   label: string;
   style?: StyleProp<ViewStyle>;
 }
 
 /** Her türden küpü çizer; sürükleyince bakış açısı değişir. */
-export function PuzzleView(props: PuzzleViewProps) {
-  const { puzzle, timeline, clock, hint, yaw, pitch, onTurned, label, style } = props;
-  const { colors } = useTheme();
+export function PuzzleView({ onTurned, onPick, label, style, ...picture }: PuzzleViewProps) {
+  const { puzzle, yaw, pitch } = picture;
+  const { faces, radius } = useMesh(puzzle);
   const size = useSharedValue({ width: 0, height: 0 });
 
-  const model = useMemo<PuzzleModel>(() => {
-    const faces = buildFaces(puzzle.core.geometry);
-    const corners = puzzle.core.geometry.stickers.flatMap(s => s.outline);
-    return {
-      faces,
-      radius: Math.max(...corners.map(p => Math.hypot(...p))),
-      colors: puzzle.colors.map(c => toRgb(c.hex)),
-      timeline,
-    };
-  }, [puzzle, timeline]);
-
-  const paint = useMemo<PuzzleStyle>(
-    () => ({
-      body: toRgb(colors.body),
-      inside: toRgb(colors.bodyInside),
-      mark: toRgb(colors.mark),
-      markEdge: toRgb(colors.markEdge),
-    }),
-    [colors],
-  );
-
-  const picture = useDerivedValue(() => {
-    const { width, height } = size.value;
-    const frame = {
-      width,
-      height,
-      clock: clock.value,
-      yaw: yaw.value,
-      pitch: pitch.value,
-      hint: hint.value,
-    };
-    return createPicture(canvas => {
-      'worklet';
-      if (width > 0) {
-        drawPuzzle(canvas, model, paint, frame);
-      }
-    });
-  });
-
   const pan = usePanGesture({
-    minDistance: 4,
+    minDistance: onPick ? TAP_SLOP : 4,
     onUpdate: event => {
       'worklet';
       yaw.value += event.changeX * RADIANS_PER_POINT;
@@ -88,15 +47,26 @@ export function PuzzleView(props: PuzzleViewProps) {
     runOnJS: false,
   });
 
+  const tap = useTapGesture({
+    enabled: onPick !== undefined,
+    maxDistance: TAP_SLOP,
+    onActivate: event => {
+      'worklet';
+      const { width, height } = size.value;
+      const camera = createCamera(yaw.value, pitch.value, radius, width, height);
+      const sticker = stickerAt(camera, faces, event.x, event.y);
+      if (onPick && sticker >= 0) {
+        scheduleOnRN(onPick, sticker);
+      }
+    },
+    runOnJS: false,
+  });
+
   return (
-    <GestureDetector gesture={pan}>
+    <GestureDetector gesture={useCompetingGestures(pan, tap)}>
       <View style={style} accessible accessibilityRole="image" accessibilityLabel={label}>
-        <Canvas style={styles.canvas} onSize={size}>
-          <Picture picture={picture} />
-        </Canvas>
+        <PuzzlePicture {...picture} size={size} />
       </View>
     </GestureDetector>
   );
 }
-
-const styles = StyleSheet.create({ canvas: { flex: 1 } });

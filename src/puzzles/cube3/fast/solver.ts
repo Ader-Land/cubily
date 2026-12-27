@@ -298,12 +298,8 @@ const SLICE_MS = 8;
 const pause = () => new Promise<void>(resolve => setTimeout(resolve, 0));
 
 /** Her 8 ms'de bir sırayı ekrana bırakır. */
-export async function solveFastAsync(
-  state: State,
-  options: Partial<SearchOptions> = {},
-): Promise<string[]> {
+async function runInSlices<T>(steps: Generator<void, T>): Promise<T> {
   await pause();
-  const steps = solve(state, options);
   let since = Date.now();
   let step = steps.next();
   while (!step.done) {
@@ -314,4 +310,11 @@ export async function solveFastAsync(
     step = steps.next();
   }
   return step.value;
+}
+
+export const solveFastAsync = (state: State, options: Partial<SearchOptions> = {}) =>
+  runInSlices(solve(state, options));
+
+export async function prepareFast(): Promise<void> {
+  await runInSlices(loadTables());
 }

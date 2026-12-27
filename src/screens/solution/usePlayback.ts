@@ -64,11 +64,14 @@ export function usePlayback(plan: Plan) {
     );
   };
 
-  const jump = (to: number) => {
-    clock.value = to;
-    hint.value = true;
-    settle();
-  };
+  const jump = useCallback(
+    (to: number) => {
+      clock.value = to;
+      hint.value = true;
+      settle();
+    },
+    [clock, hint, settle],
+  );
 
   const step = (direction: 1 | -1) => {
     const now = clock.value;
