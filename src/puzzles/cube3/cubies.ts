@@ -1,7 +1,8 @@
 /* eslint-disable no-bitwise */
 import type { State } from '../../engine/types';
 import { cross, dot } from '../../engine/vec';
-import { cube3Core, FACE, FACE_NAMES } from './core';
+import { FACE, FACE_NAMES } from '../shared/cubeFaces';
+import { cube3Core } from './core';
 
 /**
  * Küpün parça olarak hali. `cp[i]`: i. köşe yerindeki parça, `co[i]`: parçanın ana

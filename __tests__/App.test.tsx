@@ -6,9 +6,11 @@ import ReactTestRenderer, {
 import { Appearance, Vibration } from 'react-native';
 import App from '../App';
 import { seededRandom } from '../src/engine/random';
+import { cube2 } from '../src/puzzles/cube2';
 import { cube3 } from '../src/puzzles/cube3';
 import { PuzzlePlay } from '../src/render/PuzzlePlay';
 import { getSaved } from '../src/storage/savedCubes';
+import { randomCube2 } from './cube2/helpers';
 import { randomCube } from './cube3/helpers';
 import { slotStickers } from '../src/puzzles/cube3/cubies';
 
@@ -207,7 +209,7 @@ test('ders izlenir, elle yapılır ve tamamlanınca işaretlenir', async () => {
 
 test('ana sayfa sıradaki derse götürür', async () => {
   // Önceki testte ilk ders bitti.
-  expect(shows('Beyaz artı: Dört beyaz kenarı yerine diz.')).toBe(true);
+  expect(shows('3x3 Küp, Beyaz artı: Dört beyaz kenarı yerine diz.')).toBe(true);
   await press('Sıradaki ders');
   expect(shows('Başla')).toBe(true);
 });
@@ -244,3 +246,22 @@ test('ayarlar hemen işler ve hatırlanır', async () => {
   await press('Hız 2x');
   expect(getSaved().settings.speed).toBe(0.5);
 });
+
+test('2x2 küp de aynı ekranlarda girilir ve çözülür', async () => {
+  const cube = randomCube2(seededRandom(12));
+  await press('2x2 Küp');
+  await press('Küpümü çöz');
+  expect(shows('Küpü istediğin gibi tut, sana bakan yüzün renklerini gir.')).toBe(true);
+  expect(shows('24 kare kaldı')).toBe(true);
+  for (const { face } of cube2.entryFaces) {
+    for (let i = 0; i < 4; i++) {
+      await press(COLORS[cube[face * 4 + i]]);
+    }
+  }
+  expect(shows('Renkler tamam')).toBe(true);
+  await press('Çözümü göster');
+  await waitFor(/^\d+ hamle$/m);
+  await press('Öğretici');
+  expect(shows('Beyaz kat')).toBe(true);
+  expect(getSaved().cubes.cube2.state).toEqual(cube);
+}, 30000);

@@ -2,7 +2,8 @@ import { parseAlgorithm, turnToken } from '../../engine/notation';
 import type { State } from '../../engine/types';
 import type { TeachingStep } from '../types';
 import { CENTERS, CORNERS, cubieMove, EDGES, slotStickers } from './cubies';
-import { cube3Core, FACE } from './core';
+import { FACE } from '../shared/cubeFaces';
+import { cube3Core } from './core';
 
 export const CUBE3_STAGES = [
   'whiteCross',
@@ -13,7 +14,6 @@ export const CUBE3_STAGES = [
   'cornerPlaces',
   'cornerTwists',
 ] as const;
-type Stage = (typeof CUBE3_STAGES)[number];
 
 const WHITE = FACE.U;
 const YELLOW = FACE.D;
@@ -46,12 +46,15 @@ const U_AND_Y_TURNS = Y_TURNS.flatMap(y => U_TURNS.map(u => [...y, ...u])).sort(
 
 type Test = (state: State) => boolean;
 
-class Lesson {
+/** Küpü adım adım çözerken yapılanları yazar. Metinler `id` bölümünden okunur. */
+export class TeachingRun {
   state: State;
   readonly steps: TeachingStep[] = [];
+  private readonly id: string;
 
-  constructor(state: State) {
+  constructor(state: State, id: string) {
     this.state = state;
+    this.id = id;
   }
 
   /** Şartı sağlayan en kısa hazırlığı bulur. */
@@ -60,7 +63,7 @@ class Lesson {
   }
 
   step(
-    stage: Stage,
+    stage: string,
     text: string,
     prepare: string[],
     algorithm: string,
@@ -71,12 +74,18 @@ class Lesson {
     const moves = parseAlgorithm(algorithm);
     this.steps.push({
       stage,
-      text: { key: `cube3.steps.${text}`, ...(params && { params }) },
+      text: { key: `${this.id}.steps.${text}`, ...(params && { params }) },
       prepare,
       moves,
       focus: target ? this.locate(slotStickers(target).map(s => ready[s])) : [],
     });
     this.state = cube3Core.apply(ready, moves);
+  }
+
+  /** Küp verilen yöne çevrilmiş olarak başlıyorsa, çevirmeyi ilk adım olarak yazar. */
+  holdFirst(stage: string, text: string, hold: string[], target: string): void {
+    this.state = cube3Core.apply(this.state, cube3Core.invert(hold));
+    this.step(stage, text, hold, '', target);
   }
 
   /** Verilen renklerdeki parçanın şu an bulunduğu yer. */
@@ -117,33 +126,33 @@ const SIDES = ['F', 'R', 'B', 'L'];
 
 /** Çözülmüş ya da bozuk, doğrulanmış her küpü başlangıç yöntemiyle çözer. */
 export function solveTeachingCube3(state: State): TeachingStep[] {
-  const lesson = new Lesson(state);
+  const run = new TeachingRun(state, 'cube3');
   if (cube3Core.isSolved(state)) {
     return [];
   }
-  holdWhiteDown(lesson);
-  whiteCross(lesson);
-  whiteCorners(lesson);
-  middleLayer(lesson);
-  yellowCross(lesson);
-  yellowEdges(lesson);
-  cornerPlaces(lesson);
-  cornerTwists(lesson);
-  return lesson.steps;
+  holdWhiteDown(run);
+  whiteCross(run);
+  whiteCorners(run);
+  middleLayer(run);
+  yellowCross(run);
+  yellowEdges(run);
+  cornerPlaces(run);
+  cornerTwists(run);
+  return run.steps;
 }
 
-function holdWhiteDown(lesson: Lesson): void {
+function holdWhiteDown(run: TeachingRun): void {
   const options = [[], ['x2'], ['x'], ["x'"], ['z'], ["z'"]];
-  const prepare = lesson.find(options, s => center(s, FACE.D) === WHITE)!;
+  const prepare = run.find(options, s => center(s, FACE.D) === WHITE)!;
   if (prepare.length > 0) {
-    lesson.step('whiteCross', 'holdWhiteDown', prepare, '');
+    run.step('whiteCross', 'holdWhiteDown', prepare, '');
   }
 }
 
 /** Önce sarı merkezin çevresine beyaz kenarları dizer (papatya), sonra yerlerine indirir. */
-function whiteCross(lesson: Lesson): void {
+function whiteCross(run: TeachingRun): void {
   const crossDone = all(SIDES.map(f => fits(`D${f}`)));
-  if (crossDone(lesson.state)) {
+  if (crossDone(run.state)) {
     return;
   }
   const petalFree: Test = s => s[UF_U] !== WHITE;
@@ -159,109 +168,109 @@ function whiteCross(lesson: Lesson): void {
     { slot: 'FU', text: 'petalFlippedTop', moves: 'F' },
     { slot: 'FD', text: 'petalFlippedBottom', moves: 'F' },
   ];
-  lesson.repeat(
+  run.repeat(
     s => TOP_EDGES.every(e => s[e] === WHITE),
     () => {
       for (const { slot, text, moves } of cases) {
-        const prepare = lesson.find(U_AND_Y_TURNS, whiteAt(slot));
+        const prepare = run.find(U_AND_Y_TURNS, whiteAt(slot));
         if (prepare) {
-          lesson.step('whiteCross', text, prepare, moves, slot);
+          run.step('whiteCross', text, prepare, moves, slot);
           return;
         }
       }
       throw new Error('Beyaz kenar bulunamadı');
     },
   );
-  lesson.repeat(crossDone, () => {
-    const prepare = lesson.find(
+  run.repeat(crossDone, () => {
+    const prepare = run.find(
       U_AND_Y_TURNS,
       s => s[UF_U] === WHITE && s[UF_F] === center(s, FACE.F),
     )!;
-    lesson.step('whiteCross', 'petalDown', prepare, 'F2', 'UF');
+    run.step('whiteCross', 'petalDown', prepare, 'F2', 'UF');
   });
 }
 
-function whiteCorners(lesson: Lesson): void {
+export function whiteCorners(run: TeachingRun): void {
   const cornerFits = fits('DFR');
   /** Üstteki köşe, tam altındaki boş yere mi ait? */
   const aboveHome: Test = s => {
     const colors = [s[UFR_U], s[UFR_F], s[UFR_R]];
     return [WHITE, center(s, FACE.F), center(s, FACE.R)].every(c => colors.includes(c));
   };
-  lesson.repeat(all(['DFR', 'DRB', 'DBL', 'DLF'].map(fits)), () => {
-    const prepare = lesson.find(U_AND_Y_TURNS, aboveHome);
+  run.repeat(all(['DFR', 'DRB', 'DBL', 'DLF'].map(fits)), () => {
+    const prepare = run.find(U_AND_Y_TURNS, aboveHome);
     if (!prepare) {
       const stuck = slotStickers('DFR');
-      const turn = lesson.find(
+      const turn = run.find(
         Y_TURNS,
         s => stuck.some(p => s[p] === WHITE) && !cornerFits(s),
       )!;
-      lesson.step('whiteCorners', 'cornerOut', turn, ALGORITHMS.cornerRight, 'DFR');
+      run.step('whiteCorners', 'cornerOut', turn, ALGORITHMS.cornerRight, 'DFR');
       return;
     }
-    const ready = cube3Core.apply(lesson.state, prepare);
+    const ready = cube3Core.apply(run.state, prepare);
     if (ready[UFR_R] === WHITE) {
-      lesson.step('whiteCorners', 'cornerRight', prepare, ALGORITHMS.cornerRight, 'UFR');
+      run.step('whiteCorners', 'cornerRight', prepare, ALGORITHMS.cornerRight, 'UFR');
     } else if (ready[UFR_F] === WHITE) {
-      lesson.step('whiteCorners', 'cornerFront', prepare, ALGORITHMS.cornerFront, 'UFR');
+      run.step('whiteCorners', 'cornerFront', prepare, ALGORITHMS.cornerFront, 'UFR');
     } else {
-      lesson.step('whiteCorners', 'cornerTop', prepare, ALGORITHMS.cornerTop, 'UFR');
+      run.step('whiteCorners', 'cornerTop', prepare, ALGORITHMS.cornerTop, 'UFR');
     }
   });
 }
 
-function middleLayer(lesson: Lesson): void {
+function middleLayer(run: TeachingRun): void {
   const edgeFits = fits('FR');
   const goesTo =
     (side: number): Test =>
     s =>
       s[UF_F] === center(s, FACE.F) && s[UF_U] === center(s, side);
-  lesson.repeat(all(['FR', 'RB', 'BL', 'LF'].map(fits)), () => {
-    const prepare = lesson.find(U_AND_Y_TURNS, s => goesTo(FACE.R)(s) || goesTo(FACE.L)(s));
+  run.repeat(all(['FR', 'RB', 'BL', 'LF'].map(fits)), () => {
+    const prepare = run.find(U_AND_Y_TURNS, s => goesTo(FACE.R)(s) || goesTo(FACE.L)(s));
     if (!prepare) {
       const stuck = slotStickers('FR');
-      const turn = lesson.find(
+      const turn = run.find(
         Y_TURNS,
         s => stuck.every(p => s[p] !== YELLOW) && !edgeFits(s),
       )!;
-      lesson.step('middleLayer', 'edgeOut', turn, ALGORITHMS.edgeRight, 'FR');
-    } else if (goesTo(FACE.R)(cube3Core.apply(lesson.state, prepare))) {
-      lesson.step('middleLayer', 'edgeRight', prepare, ALGORITHMS.edgeRight, 'UF');
+      run.step('middleLayer', 'edgeOut', turn, ALGORITHMS.edgeRight, 'FR');
+    } else if (goesTo(FACE.R)(cube3Core.apply(run.state, prepare))) {
+      run.step('middleLayer', 'edgeRight', prepare, ALGORITHMS.edgeRight, 'UF');
     } else {
-      lesson.step('middleLayer', 'edgeLeft', prepare, ALGORITHMS.edgeLeft, 'UF');
+      run.step('middleLayer', 'edgeLeft', prepare, ALGORITHMS.edgeLeft, 'UF');
     }
   });
 }
 
-function yellowCross(lesson: Lesson): void {
+function yellowCross(run: TeachingRun): void {
   const [back, right, front, left] = TOP_EDGES;
   const yellow = (s: State, ...places: number[]) => places.every(p => s[p] === YELLOW);
-  lesson.repeat(
+  run.repeat(
     s => yellow(s, back, right, front, left),
     () => {
-      const line = lesson.find(U_TURNS, s => yellow(s, left, right));
-      const corner = lesson.find(U_TURNS, s => yellow(s, left, back));
+      const line = run.find(U_TURNS, s => yellow(s, left, right));
+      const corner = run.find(U_TURNS, s => yellow(s, left, back));
       const text = line ? 'crossLine' : corner ? 'crossCorner' : 'crossDot';
-      lesson.step('yellowCross', text, line ?? corner ?? [], ALGORITHMS.yellowCross);
+      run.step('yellowCross', text, line ?? corner ?? [], ALGORITHMS.yellowCross);
     },
   );
 }
 
-function yellowEdges(lesson: Lesson): void {
+function yellowEdges(run: TeachingRun): void {
   const edge = Object.fromEntries(SIDES.map(f => [f, fits(`U${f}`)]));
   const done = all(Object.values(edge));
-  lesson.repeat(done, () => {
-    const align = lesson.find(U_TURNS, done);
+  run.repeat(done, () => {
+    const align = run.find(U_TURNS, done);
     if (align) {
-      lesson.step('yellowEdges', 'edgesAlign', align, '');
+      run.step('yellowEdges', 'edgesAlign', align, '');
       return;
     }
-    const neighbours = lesson.find(U_AND_Y_TURNS, s => edge.B(s) && edge.R(s));
+    const neighbours = run.find(U_AND_Y_TURNS, s => edge.B(s) && edge.R(s));
     if (neighbours) {
-      lesson.step('yellowEdges', 'edgesNeighbours', neighbours, ALGORITHMS.yellowEdges);
+      run.step('yellowEdges', 'edgesNeighbours', neighbours, ALGORITHMS.yellowEdges);
     } else {
-      const opposite = lesson.find(U_AND_Y_TURNS, s => edge.F(s) && edge.B(s))!;
-      lesson.step('yellowEdges', 'edgesOpposite', opposite, ALGORITHMS.yellowEdges);
+      const opposite = run.find(U_AND_Y_TURNS, s => edge.F(s) && edge.B(s))!;
+      run.step('yellowEdges', 'edgesOpposite', opposite, ALGORITHMS.yellowEdges);
     }
   });
 }
@@ -276,34 +285,42 @@ function cornerInPlace(slot: string): Test {
   };
 }
 
-function cornerPlaces(lesson: Lesson): void {
+/** `freeTop`: üst katta korunacak kenar yoktur (2x2), köşeler üst kat çevrilerek de hizalanabilir. */
+export function cornerPlaces(run: TeachingRun, freeTop = false): void {
   const inPlace = TOP_CORNERS.map(cornerInPlace);
-  lesson.repeat(all(inPlace), () => {
-    const prepare = lesson.find(Y_TURNS, inPlace[0]);
+  const onlyFirst: Test = s => inPlace[0](s) && !inPlace.slice(1).some(test => test(s));
+  const done = all(inPlace);
+  run.repeat(done, () => {
+    const align = freeTop && run.find(U_TURNS, done);
+    if (align) {
+      run.step('cornerPlaces', 'cornersAlign', align, '');
+      return;
+    }
+    const prepare = run.find(freeTop ? U_AND_Y_TURNS : Y_TURNS, onlyFirst);
     if (prepare) {
-      lesson.step('cornerPlaces', 'cornersOneRight', prepare, ALGORITHMS.cornerCycle, 'UFR');
+      run.step('cornerPlaces', 'cornersOneRight', prepare, ALGORITHMS.cornerCycle, 'UFR');
     } else {
-      lesson.step('cornerPlaces', 'cornersNoneRight', [], ALGORITHMS.cornerCycle);
+      run.step('cornerPlaces', 'cornersNoneRight', [], ALGORITHMS.cornerCycle);
     }
   });
 }
 
-function cornerTwists(lesson: Lesson): void {
+export function cornerTwists(run: TeachingRun): void {
   const tops = TOP_CORNERS.map(slot => slotStickers(slot)[0]);
-  lesson.repeat(
+  run.repeat(
     s => tops.every(p => s[p] === YELLOW),
     () => {
-      const prepare = lesson.find(U_TURNS, s => s[UFR_U] !== YELLOW)!;
-      const ready = cube3Core.apply(lesson.state, prepare);
+      const prepare = run.find(U_TURNS, s => s[UFR_U] !== YELLOW)!;
+      const ready = cube3Core.apply(run.state, prepare);
       // Köşe, algoritmanın iki tekrarında bir adım döner.
       const times = ready[UFR_R] === YELLOW ? TWIST_IF_RIGHT : 6 - TWIST_IF_RIGHT;
       const algorithm = Array(times).fill(ALGORITHMS.cornerTwist).join(' ');
-      lesson.step('cornerTwists', 'cornerTwist', prepare, algorithm, 'UFR', { times });
+      run.step('cornerTwists', 'cornerTwist', prepare, algorithm, 'UFR', { times });
     },
   );
-  const align = lesson.find(U_TURNS, s => cube3Core.isSolved(s))!;
+  const align = run.find(U_TURNS, all(TOP_CORNERS.map(fits)))!;
   if (align.length > 0) {
-    lesson.step('cornerTwists', 'finish', align, '');
+    run.step('cornerTwists', 'finish', align, '');
   }
 }
 

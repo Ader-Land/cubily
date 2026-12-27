@@ -69,34 +69,15 @@
     "orange": "turuncu",
     "blue": "mavi"
   },
-  "cube3": {
-    "name": "3x3 Küp",
-    "hold": "Küpü beyaz üstte, yeşil önde olacak şekilde tut.",
+  "cube": {
+    "basics": "Hamleler",
     "faces": {
-      "F": {
-        "name": "Ön",
-        "hold": "Yeşil merkez sana, beyaz merkez yukarı baksın."
-      },
-      "R": {
-        "name": "Sağ",
-        "hold": "Kırmızı merkez sana, beyaz merkez yukarı baksın."
-      },
-      "B": {
-        "name": "Arka",
-        "hold": "Mavi merkez sana, beyaz merkez yukarı baksın."
-      },
-      "L": {
-        "name": "Sol",
-        "hold": "Turuncu merkez sana, beyaz merkez yukarı baksın."
-      },
-      "U": {
-        "name": "Üst",
-        "hold": "Beyaz merkez sana, mavi merkez yukarı baksın."
-      },
-      "D": {
-        "name": "Alt",
-        "hold": "Sarı merkez sana, yeşil merkez yukarı baksın."
-      }
+      "F": "Ön",
+      "R": "Sağ",
+      "B": "Arka",
+      "L": "Sol",
+      "U": "Üst",
+      "D": "Alt"
     },
     "turns": {
       "U": "Üst katı sola çevir",
@@ -136,6 +117,37 @@
       "S2": "Ortadaki dilimi iki kez çevir",
       "S'": "Ortadaki dilimi sola yatır"
     },
+    "issues": {
+      "blank": "Henüz boyanmamış {{count}} kare var.",
+      "colorCount": "{{count}} $t(colors.{{color}}) kare var, {{expected}} olmalı.",
+      "centers": "İki merkez aynı renkte. Her yüzün merkezi farklı renkte olmalı.",
+      "unknownCorner": "Bu köşedeki renkler hiçbir köşe parçasında bir arada bulunmaz.",
+      "unknownEdge": "Bu kenardaki renkler hiçbir kenar parçasında bir arada bulunmaz.",
+      "duplicateCorner": "Aynı köşe parçası iki yerde görünüyor.",
+      "duplicateEdge": "Aynı kenar parçası iki yerde görünüyor.",
+      "twistedCorner": "Bir köşe kendi yerinde dönmüş. Renkleri kontrol et; doğruysa köşeyi elinle çevirip düzeltmen gerekir.",
+      "flippedEdge": "Bir kenar ters dönmüş. Renkleri kontrol et; doğruysa kenarı söküp ters takman gerekir.",
+      "swappedPieces": "İki parça yer değiştirmiş. Renkleri kontrol et; doğruysa küp yanlış birleştirilmiş."
+    },
+    "examples": {
+      "moveRight": "R: sağ yüzü, ona sağdan bakıyormuş gibi saat yönünde çevir. Önden bakınca sağ sütun yukarı gider.",
+      "moveBackwards": "U': kesme işareti ters yön demek. Üst katı saat yönünün tersine çevir; önden bakınca sağa gider.",
+      "moveTwice": "F2: aynı yüzü iki kez çevir. Yarım turda yön fark etmez.",
+      "moveSequence": "Algoritma, sırayla yapılan hamlelerdir. Bu dörtlüyü derslerde çok göreceksin.",
+      "cornerTwistNext": "Üst katı çevirip sıradaki köşeyi sağ öne getir, aynı dört hamleyi bu kez {{times}} kez yap. Sonra üst katı geri çevir: küp çözüldü!"
+    }
+  },
+  "cube3": {
+    "name": "3x3 Küp",
+    "hold": "Küpü beyaz üstte, yeşil önde olacak şekilde tut.",
+    "faces": {
+      "F": "Yeşil merkez sana, beyaz merkez yukarı baksın.",
+      "R": "Kırmızı merkez sana, beyaz merkez yukarı baksın.",
+      "B": "Mavi merkez sana, beyaz merkez yukarı baksın.",
+      "L": "Turuncu merkez sana, beyaz merkez yukarı baksın.",
+      "U": "Beyaz merkez sana, mavi merkez yukarı baksın.",
+      "D": "Sarı merkez sana, yeşil merkez yukarı baksın."
+    },
     "stages": {
       "whiteCross": "Beyaz artı",
       "whiteCorners": "Beyaz köşeler",
@@ -171,21 +183,8 @@
       "cornerTwist": "Sağ öndeki köşenin sarısı yukarı bakana kadar dört hamleyi {{times}} kez yap. Alt katlar bozulmuş görünecek, bu normal: son köşeyle birlikte düzelir. Küpü çevirme, yalnızca üst katı döndür.",
       "finish": "Üst katı çevirip renkleri buluştur. Küp çözüldü!"
     },
-    "issues": {
-      "blank": "Henüz boyanmamış {{count}} kare var.",
-      "colorCount": "{{count}} $t(colors.{{color}}) kare var, {{expected}} olmalı.",
-      "centers": "İki merkez aynı renkte. Her yüzün merkezi farklı renkte olmalı.",
-      "unknownCorner": "Bu köşedeki renkler hiçbir köşe parçasında bir arada bulunmaz.",
-      "unknownEdge": "Bu kenardaki renkler hiçbir kenar parçasında bir arada bulunmaz.",
-      "duplicateCorner": "Aynı köşe parçası iki yerde görünüyor.",
-      "duplicateEdge": "Aynı kenar parçası iki yerde görünüyor.",
-      "twistedCorner": "Bir köşe kendi yerinde dönmüş. Renkleri kontrol et; doğruysa köşeyi elinle çevirip düzeltmen gerekir.",
-      "flippedEdge": "Bir kenar ters dönmüş. Renkleri kontrol et; doğruysa kenarı söküp ters takman gerekir.",
-      "swappedPieces": "İki parça yer değiştirmiş. Renkleri kontrol et; doğruysa küp yanlış birleştirilmiş."
-    },
     "lessons": {
       "basics": {
-        "name": "Hamleler",
         "goal": "Harfleri ve yönleri öğren.",
         "first": "Her yüzün bir harfi var: U üst, D alt, R sağ, L sol, F ön, B arka.",
         "second": "Harf tek başınaysa o yüzü, ona karşıdan bakınca saat yönünde çevir. R' ters yön, R2 iki kez demek."
@@ -227,12 +226,58 @@
       }
     },
     "examples": {
-      "petalFlipped": "Beyaz kenar üstte ama beyazı öne bakıyor. Önce ön yüzü çevirip orta kata indir, sonra sağ yüzü yukarı çevir; beyaz bu kez düzgün çıkar.",
-      "cornerTwistNext": "Üst katı çevirip sıradaki köşeyi sağ öne getir, aynı dört hamleyi bu kez {{times}} kez yap. Sonra üst katı geri çevir: küp çözüldü!",
-      "moveRight": "R: sağ yüzü, ona sağdan bakıyormuş gibi saat yönünde çevir. Önden bakınca sağ sütun yukarı gider.",
-      "moveBackwards": "U': kesme işareti ters yön demek. Üst katı saat yönünün tersine çevir; önden bakınca sağa gider.",
-      "moveTwice": "F2: aynı yüzü iki kez çevir. Yarım turda yön fark etmez.",
-      "moveSequence": "Algoritma, sırayla yapılan hamlelerdir. Bu dörtlüyü derslerde çok göreceksin."
+      "petalFlipped": "Beyaz kenar üstte ama beyazı öne bakıyor. Önce ön yüzü çevirip orta kata indir, sonra sağ yüzü yukarı çevir; beyaz bu kez düzgün çıkar."
+    }
+  },
+  "cube2": {
+    "name": "2x2 Küp",
+    "hold": "Küpü ekrandaki gibi tut: aynı renkler öne ve yukarı baksın.",
+    "faces": {
+      "F": "Küpü istediğin gibi tut, sana bakan yüzün renklerini gir.",
+      "R": "Küpü sola çevir, sağ yüz sana baksın.",
+      "B": "Küpü bir kez daha sola çevir, arka yüz sana baksın.",
+      "L": "Küpü bir kez daha sola çevir, sol yüz sana baksın.",
+      "U": "Ön yüze dön, sonra üst yüzü kendine doğru eğ.",
+      "D": "Ön yüze dön, sonra küpü geriye yatır; alt yüz sana baksın."
+    },
+    "stages": {
+      "whiteCorners": "Beyaz kat",
+      "cornerPlaces": "Köşeleri yerleştir",
+      "cornerTwists": "Köşeleri çevir"
+    },
+    "steps": {
+      "firstCorner": "Sonra küpü çevir: bu köşenin beyazı aşağı baksın. Köşe artık yerinde sayılır, diğerlerini ona göre dizeceğiz.",
+      "cornerOut": "Bu beyaz köşe altta ama yanlış duruyor. Önce onu üst kata çıkarıyoruz.",
+      "cornerRight": "Köşe, gideceği yerin tam üstünde ve beyazı sağa bakıyor. Bu üç hamle onu yerine indirir.",
+      "cornerFront": "Köşe, gideceği yerin tam üstünde ve beyazı öne bakıyor. Bu üç hamle onu yerine indirir.",
+      "cornerTop": "Köşe, gideceği yerin tam üstünde ama beyazı yukarı bakıyor. Hamleler önce beyazı yana çevirir, sonra köşeyi indirir.",
+      "cornersAlign": "Üst katı çevir: her köşe, altındaki köşeyle aynı yan renkleri taşısın. Yönleri ters olabilir.",
+      "cornersOneRight": "Üstte yalnızca bu köşe doğru yerde: altındaki köşeyle aynı yan renkleri taşıyor. Onu sağ önde tut; algoritma diğer üçünün yerini değiştirir.",
+      "cornersNoneRight": "Üst katı nasıl çevirirsen çevir, tek bir doğru köşe kalmıyor. Algoritmayı bir kez yap, sonra yeniden bak.",
+      "cornerTwist": "Sağ öndeki köşenin sarısı yukarı bakana kadar dört hamleyi {{times}} kez yap. Alt kat bozulmuş görünecek, bu normal: son köşeyle birlikte düzelir. Küpü çevirme, yalnızca üst katı döndür.",
+      "finish": "Üst katı çevirip renkleri buluştur. Küp çözüldü!"
+    },
+    "lessons": {
+      "basics": {
+        "goal": "Harfleri ve yönleri öğren.",
+        "first": "Her yüzün bir harfi var: U üst, D alt, R sağ, L sol, F ön, B arka.",
+        "second": "Harf tek başınaysa o yüzü, ona karşıdan bakınca saat yönünde çevir. R' ters yön, R2 iki kez demek."
+      },
+      "whiteCorners": {
+        "goal": "Dört beyaz köşeyle alt katı bitir.",
+        "first": "2x2'de merkez yok, işe bir köşeyle başlıyoruz. Beyazı olan bir köşe seç ve beyazı aşağı bakacak şekilde tut.",
+        "second": "Yanına gelecek köşe, beyazı ve komşu yüzdeki rengi taşır. Onu yerinin tam üstüne getir, sonra beyazın baktığı yöne göre indir."
+      },
+      "cornerPlaces": {
+        "goal": "Üstteki köşeleri doğru yerlerine taşı.",
+        "first": "Üstteki köşe, altındaki köşeyle aynı iki yan rengi taşıyorsa doğru yerdedir. Yönü ters olabilir, onu sonraki derste düzelteceğiz.",
+        "second": "Üst katı çevirip yalnızca bir köşesi doğru olan durumu bul. O köşeyi sağ önde tut ve algoritmayı yap."
+      },
+      "cornerTwists": {
+        "goal": "Köşeleri çevir, küpü bitir.",
+        "first": "Köşeler yerinde ama bazılarının sarısı yana bakıyor. Sağ öndeki köşeyi tek bir dörtlüyle çeviriyoruz.",
+        "second": "Bu sırada alt kat bozulmuş görünür, korkma: son köşe de düzelince hepsi yerine gelir. Küpü elinde hiç döndürme."
+      }
     }
   },
   "play": {

@@ -73,7 +73,7 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
           <Choice
             main={!work}
             title={t('learn.nextUp')}
-            detail={`${t(lesson.name.key)}: ${t(lesson.goal.key)}`}
+            detail={`${single ? '' : `${t(recent.name.key)}, `}${t(lesson.name.key)}: ${t(lesson.goal.key)}`}
             onPress={() => {
               navigation.navigate('Puzzle', { puzzleId });
               navigation.navigate('Learn', { puzzleId });

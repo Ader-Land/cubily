@@ -1,5 +1,6 @@
 import { seededRandom } from '../../src/engine/random';
 import tr from '../../src/i18n/tr.json';
+import { puzzles } from '../../src/puzzles';
 import { cube3 } from '../../src/puzzles/cube3';
 import { planFast, planTeaching, segmentAt } from '../../src/player/plan';
 import { randomCube } from '../cube3/helpers';
@@ -32,9 +33,9 @@ test('hamlesiz plan boştur', () => {
   expect(segments).toEqual([]);
 });
 
-test('her hamlenin sözle anlatımı yazılmış', () => {
-  for (const token of core.turns.keys()) {
-    const name = cube3.describeTurn(token).key.replace('cube3.turns.', '');
-    expect(tr.cube3.turns).toHaveProperty([name]);
+test.each(puzzles.map(p => [p.id, p] as const))('%s: her hamlenin sözle anlatımı yazılmış', (_, puzzle) => {
+  for (const token of puzzle.core.turns.keys()) {
+    const name = puzzle.describeTurn(token).key.replace('cube.turns.', '');
+    expect(tr.cube.turns).toHaveProperty([name]);
   }
 });

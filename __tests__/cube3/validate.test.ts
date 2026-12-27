@@ -8,7 +8,7 @@ import { InvalidStateError } from '../../src/puzzles/types';
 import { randomCube } from './helpers';
 
 const { core } = cube3;
-const keys = (state: State) => cube3.validate(state).map(i => i.key.replace('cube3.issues.', ''));
+const keys = (state: State) => cube3.validate(state).map(i => i.key.replace('cube.issues.', ''));
 
 function edit(state: State, change: (draft: number[]) => void): State {
   const draft = [...state];
@@ -85,7 +85,7 @@ test('var olmayan parçanın yerini gösterir', () => {
     [s[f], s[d]] = [s[d], s[f]];
   });
   const issues = cube3.validate(state);
-  expect(issues.every(i => i.key === 'cube3.issues.unknownEdge')).toBe(true);
+  expect(issues.every(i => i.key === 'cube.issues.unknownEdge')).toBe(true);
   expect(issues.flatMap(i => i.stickers)).toEqual(expect.arrayContaining([u, f]));
   expect(issues.flatMap(i => i.stickers)).not.toContain(b);
 });
