@@ -22,8 +22,17 @@ kod düzeni değiştiyse yeni sürüm çıkmaz.
 - Yeni sürüm, bir önceki sürümün kayıtlarını (küpler, dersler, ayarlar) okuyabilmelidir.
 - Git etiketi `v` ile başlar: `v0.1.0`. Etiket, APK'nın derlendiği commit'i gösterir.
 - `1.0.0` öncesindeki sürümler GitHub'da "pre-release" olarak işaretlenir.
-- Mağazaya çıkmadan önce uygulamaya özel imza anahtarı oluşturulur. Şimdilik APK'lar geliştirme
-  anahtarıyla imzalanır. Anahtar değişince eski kurulum kaldırılmadan yenisi yüklenemez.
+- APK'lar uygulamaya özel anahtarla imzalanır (aşağıda). 0.3.0 ve öncesi geliştirme anahtarıyla
+  imzalıydı; onların üstüne kurulamaz, önce kaldırılmaları gerekir.
+
+## İmza anahtarı
+
+- Anahtar ve parolası depoda değil, geliştiricinin bilgisayarında `~/.cubily` klasöründedir.
+  `build.gradle` oradan okur. Klasör yoksa APK imzasız çıkar ve kurulamaz.
+- **Klasör kaybolursa uygulamaya bir daha güncelleme çıkarılamaz.** Güvenli bir yerde yedeği durur.
+- Depoya, release'e ya da mesajlara konmaz.
+- Yayınlanan her APK'nın imza özeti (SHA-256) şudur:
+  `f57213556c687eb11508ec8efcdef3465675726eef11e4530eed4b8a2a8fbfa2`
 
 ## Uygulama içi güncelleme
 
@@ -45,6 +54,7 @@ tarayıcıda indirir. "Sonra" denirse bir sonraki denetimde yeniden sorulur. Bun
 4. Eski çıktıları (`android/build`, `android/app/build`, `android/app/.cxx`) sil ve `android`
    klasöründe derle:
    `./gradlew :app:assembleRelease --no-build-cache -PreactNativeArchitectures=arm64-v8a,armeabi-v7a`
+   Sonra imzayı denetle, özet yukarıdakiyle aynı olmalı: `apksigner verify --print-certs <apk>`
 5. APK'yı telefona eski sürümün **üstüne** kur, açılışı ve kayıtların durduğunu kontrol et.
 6. Commit'i `main`'e al, etiketle ve ikisini de gönder: `git tag -a v0.2.0 -m "Cubily 0.2.0"`
 7. GitHub'da release aç. APK'nın adı `cubily-0.2.0.apk` olur. Notlarda kullanıcının göreceği

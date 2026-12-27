@@ -79,6 +79,14 @@ if (minor > 99 || patch > 99) {
     throw new GradleException("Sürümün ara ve yama bölümleri en fazla 99 olabilir: $appVersion")
 }
 
+// İmza anahtarı depoda durmaz. Yoksa APK imzasız çıkar ve telefona kurulamaz; böylece
+// geliştirme anahtarıyla yanlışlıkla sürüm yayınlanamaz. Ayrıntı: docs/SURUMLEME.md
+def signingFile = new File(System.getProperty("user.home"), ".cubily/keystore.properties")
+def signing = new Properties()
+if (signingFile.exists()) {
+    signingFile.withInputStream { signing.load(it) }
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -105,15 +113,21 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (signingFile.exists()) {
+            release {
+                storeFile new File(signingFile.parentFile, signing.storeFile)
+                storePassword signing.password
+                keyAlias signing.keyAlias
+                keyPassword signing.password
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.findByName('release')
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
