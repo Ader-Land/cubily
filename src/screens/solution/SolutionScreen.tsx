@@ -11,11 +11,11 @@ import { getSaved, type Mode, saveCube } from '../../storage/savedCubes';
 import { Txt } from '../../theme/Txt';
 import { useTheme } from '../../theme/theme';
 import { Header } from '../../ui/Header';
-import { Controls } from './Controls';
+import { Controls } from '../../player/Controls';
 import { ModeSwitch } from './ModeSwitch';
-import { MoveStrip } from './MoveStrip';
-import { planFast, segmentAt } from './plan';
-import { usePlayback } from './usePlayback';
+import { MoveStrip } from '../../player/MoveStrip';
+import { planFast, segmentAt } from '../../player/plan';
+import { usePlayback } from '../../player/usePlayback';
 import { useSolutions } from './useSolutions';
 
 /** Kullanıcının girdiği küpün ya da rastgele bir küpün çözümünü oynatır. */

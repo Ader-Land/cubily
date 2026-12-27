@@ -16,7 +16,7 @@ import { unfinished } from './progress';
 export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const { cubes, last } = useSaved();
+  const { cubes, last, lessons } = useSaved();
   const recent = puzzles.find(p => p.id === last);
   const work = recent && unfinished(recent, cubes[recent.id]);
 
@@ -51,6 +51,12 @@ export function HomeScreen({ navigation }: ScreenProps<'Home'>) {
               style={styles.picture}
             />
             <Txt variant="heading">{t(puzzle.name.key)}</Txt>
+            <Txt quiet style={styles.lessons}>
+              {t('learn.progress', {
+                done: lessons[puzzle.id]?.length ?? 0,
+                total: puzzle.lessons.length,
+              })}
+            </Txt>
           </Pressable>
         ))}
       </ScrollView>
@@ -63,5 +69,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingBottom: 24, gap: 12 },
   puzzle: { alignItems: 'center', paddingVertical: 16, gap: 8 },
   picture: { width: 260, height: 260 },
+  lessons: { marginTop: -6 },
   pressed: { opacity: 0.65 },
 });

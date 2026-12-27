@@ -1,6 +1,9 @@
 /* globals jest */
 // Çizim ve hareket kütüphanelerinin cihaz kodu testlerde yoktur; yerlerine sahteleri konur.
-jest.mock('react-native-worklets', () => ({ scheduleOnRN: (run, ...args) => run(...args) }));
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (run, ...args) => run(...args),
+  scheduleOnUI: (run, ...args) => run(...args),
+}));
 jest.mock('react-native-reanimated', () => {
   const { useRef } = require('react');
   return {
@@ -10,6 +13,7 @@ jest.mock('react-native-reanimated', () => {
     useDerivedValue: compute => ({ value: compute() }),
     useAnimatedReaction: () => {},
     withTiming: value => value,
+    cancelAnimation: () => {},
   };
 });
 jest.mock('react-native-gesture-handler', () => ({

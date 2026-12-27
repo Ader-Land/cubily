@@ -6,12 +6,12 @@ import type { State } from '../engine/types';
 import type { PuzzleDefinition } from '../puzzles/types';
 import { useTheme } from '../theme/theme';
 import { DEFAULT_PITCH, DEFAULT_YAW } from './camera';
-import { drawPuzzle, type PuzzleModel, type PuzzleStyle, toRgb } from './drawPuzzle';
+import { drawPuzzle, type PuzzleModel, type PuzzleStyle, type Scene, sceneAt, toRgb } from './drawPuzzle';
 import { buildFaces } from './mesh';
 import { buildTimeline, type Timeline } from './timeline';
 
 /** Küpün değişmeyen çizim verisi. */
-export function useMesh(puzzle: PuzzleDefinition) {
+export function useMesh(puzzle: PuzzleDefinition): PuzzleModel {
   return useMemo(() => {
     const corners = puzzle.core.geometry.stickers.flatMap(s => s.outline);
     return {
@@ -22,23 +22,18 @@ export function useMesh(puzzle: PuzzleDefinition) {
   }, [puzzle]);
 }
 
-export interface PuzzlePictureProps {
+interface SceneCanvasProps {
   puzzle: PuzzleDefinition;
-  timeline: Timeline;
-  /** `Timeline` üzerindeki yer: tam sayı hamlenin başı, kesir dönüşün ilerleyişi. */
-  clock: SharedValue<number>;
-  hint: SharedValue<boolean>;
+  scene: SharedValue<Scene>;
   yaw: SharedValue<number>;
   pitch: SharedValue<number>;
   size: SharedValue<{ width: number; height: number }>;
 }
 
-/** Küpün resmi. Dokunmaya karşılık vermez. */
-export function PuzzlePicture(props: PuzzlePictureProps) {
-  const { puzzle, timeline, clock, hint, yaw, pitch, size } = props;
+/** Verilen görüntüyü çizer. Dokunmaya karşılık vermez. */
+export function SceneCanvas({ puzzle, scene, yaw, pitch, size }: SceneCanvasProps) {
   const { colors } = useTheme();
   const mesh = useMesh(puzzle);
-  const model = useMemo<PuzzleModel>(() => ({ ...mesh, timeline }), [mesh, timeline]);
   const paint = useMemo<PuzzleStyle>(
     () => ({
       body: toRgb(colors.body),
@@ -52,18 +47,12 @@ export function PuzzlePicture(props: PuzzlePictureProps) {
 
   const picture = useDerivedValue(() => {
     const { width, height } = size.value;
-    const frame = {
-      width,
-      height,
-      clock: clock.value,
-      yaw: yaw.value,
-      pitch: pitch.value,
-      hint: hint.value,
-    };
+    const frame = { width, height, yaw: yaw.value, pitch: pitch.value };
+    const now = scene.value;
     return createPicture(canvas => {
       'worklet';
       if (width > 0) {
-        drawPuzzle(canvas, model, paint, frame);
+        drawPuzzle(canvas, mesh, paint, now, frame);
       }
     });
   });
@@ -73,6 +62,19 @@ export function PuzzlePicture(props: PuzzlePictureProps) {
       <Picture picture={picture} />
     </Canvas>
   );
+}
+
+export interface PuzzlePictureProps extends Omit<SceneCanvasProps, 'scene'> {
+  timeline: Timeline;
+  /** `Timeline` üzerindeki yer: tam sayı hamlenin başı, kesir dönüşün ilerleyişi. */
+  clock: SharedValue<number>;
+  hint: SharedValue<boolean>;
+}
+
+/** Zaman çizgisinin o anki görüntüsü. */
+export function PuzzlePicture({ timeline, clock, hint, ...canvas }: PuzzlePictureProps) {
+  const scene = useDerivedValue(() => sceneAt(timeline, clock.value, hint.value));
+  return <SceneCanvas {...canvas} scene={scene} />;
 }
 
 interface PuzzleStillProps {

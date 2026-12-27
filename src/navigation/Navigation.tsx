@@ -4,6 +4,9 @@ import React from 'react';
 import { StatusBar } from 'react-native';
 import { EntryScreen } from '../screens/entry/EntryScreen';
 import { HomeScreen } from '../screens/home/HomeScreen';
+import { LearnScreen } from '../screens/learn/LearnScreen';
+import { LessonScreen } from '../screens/learn/LessonScreen';
+import { PlayScreen } from '../screens/play/PlayScreen';
 import { PuzzleScreen } from '../screens/puzzle/PuzzleScreen';
 import { SolutionScreen } from '../screens/solution/SolutionScreen';
 import { useTheme } from '../theme/theme';
@@ -25,6 +28,9 @@ export function Navigation() {
         <Stack.Screen name="Puzzle" component={PuzzleScreen} />
         <Stack.Screen name="Entry" component={EntryScreen} />
         <Stack.Screen name="Solution" component={SolutionScreen} />
+        <Stack.Screen name="Learn" component={LearnScreen} />
+        <Stack.Screen name="Lesson" component={LessonScreen} />
+        <Stack.Screen name="Play" component={PlayScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

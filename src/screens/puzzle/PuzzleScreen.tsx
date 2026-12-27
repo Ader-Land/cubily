@@ -18,7 +18,9 @@ export function PuzzleScreen({ navigation, route }: ScreenProps<'Puzzle'>) {
   const puzzle = puzzleOf(route);
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const saved = useSaved().cubes[puzzle.id];
+  const { cubes, lessons } = useSaved();
+  const saved = cubes[puzzle.id];
+  const lessonsDone = lessons[puzzle.id]?.length ?? 0;
   const work = unfinished(puzzle, saved);
   const { yaw, pitch } = usePuzzleAngle();
   const clock = useSharedValue(0);
@@ -52,10 +54,24 @@ export function PuzzleScreen({ navigation, route }: ScreenProps<'Puzzle'>) {
           />
         )}
         <Choice
-          title={t('puzzle.random')}
-          detail={t('puzzle.randomHint')}
-          onPress={() => navigation.navigate('Solution', { ...params, own: false })}
+          title={t('puzzle.learn')}
+          detail={t('learn.progress', { done: lessonsDone, total: puzzle.lessons.length })}
+          onPress={() => navigation.navigate('Learn', params)}
         />
+        <View style={styles.pair}>
+          <Choice
+            title={t('play.title')}
+            detail={t('puzzle.playHint')}
+            onPress={() => navigation.navigate('Play', params)}
+            style={styles.half}
+          />
+          <Choice
+            title={t('puzzle.random')}
+            detail={t('puzzle.randomHint')}
+            onPress={() => navigation.navigate('Solution', { ...params, own: false })}
+            style={styles.half}
+          />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -65,4 +81,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 20, paddingBottom: 16 },
   puzzle: { flex: 1, marginHorizontal: -20 },
   choices: { gap: 12 },
+  pair: { flexDirection: 'row', gap: 12 },
+  half: { flex: 1 },
 });

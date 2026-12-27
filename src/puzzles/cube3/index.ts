@@ -2,6 +2,7 @@ import type { State } from '../../engine/types';
 import { InvalidStateError, type PuzzleDefinition } from '../types';
 import { COLOR_IDS, cube3Core, FACE } from './core';
 import { prepareFast, solveFastAsync } from './fast/solver';
+import { CUBE3_LESSONS } from './lessons';
 import { CUBE3_STAGES, solveTeachingCube3 } from './teaching';
 import { validateCube3 } from './validate';
 
@@ -28,7 +29,9 @@ export const cube3: PuzzleDefinition = {
   })),
   scrambleFamilies: ['U', 'R', 'F', 'D', 'L', 'B'],
   scrambleLength: 25,
+  playFamilies: ['U', 'R', 'F', 'D', 'L', 'B', 'M', 'E', 'S'],
   stages: CUBE3_STAGES,
+  lessons: CUBE3_LESSONS,
   validate: validateCube3,
   prepareFast,
   solveFast: async state => {

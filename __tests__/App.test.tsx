@@ -1,28 +1,38 @@
 import React from 'react';
-import ReactTestRenderer, { act, type ReactTestInstance } from 'react-test-renderer';
+import ReactTestRenderer, {
+  act,
+  type ReactTestInstance,
+} from 'react-test-renderer';
 import App from '../App';
 import { seededRandom } from '../src/engine/random';
 import { cube3 } from '../src/puzzles/cube3';
+import { PuzzlePlay } from '../src/render/PuzzlePlay';
 import { getSaved } from '../src/storage/savedCubes';
-import { randomCube, } from './cube3/helpers';
+import { randomCube } from './cube3/helpers';
 import { slotStickers } from '../src/puzzles/cube3/cubies';
 
-const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+const wait = (ms: number) =>
+  new Promise<void>(resolve => setTimeout(resolve, ms));
 const COLORS = ['beyaz', 'kırmızı', 'yeşil', 'sarı', 'turuncu', 'mavi'];
 
 let app: ReactTestRenderer.ReactTestRenderer;
 const textsIn = (node: ReactTestInstance) =>
-  node.findAll(n => (n.type as string) === 'Text').map(n => n.children.join(''));
+  node
+    .findAll(n => (n.type as string) === 'Text')
+    .map(n => n.children.join(''));
 /** Son açılan ekran öndedir; aynı yazı arkadakinde de olabilir. */
 const button = (name: string) => {
   const found = app.root.findAll(
     n =>
       typeof n.props.onPress === 'function' &&
       n.props.accessibilityRole &&
-      (n.props.accessibilityLabel?.startsWith(name) || textsIn(n).includes(name)),
+      (n.props.accessibilityLabel?.startsWith(name) ||
+        textsIn(n).includes(name)),
   );
   if (found.length === 0) {
-    throw new Error(`Düğme yok: ${name}. Ekranda: ${textsIn(app.root).join(' | ')}`);
+    throw new Error(
+      `Düğme yok: ${name}. Ekranda: ${textsIn(app.root).join(' | ')}`,
+    );
   }
   return found[found.length - 1];
 };
@@ -35,7 +45,9 @@ const press = (name: string) =>
     onPress();
   });
 const shows = (text: string | RegExp) =>
-  textsIn(app.root).some(x => (typeof text === 'string' ? x === text : text.test(x)));
+  textsIn(app.root).some(x =>
+    typeof text === 'string' ? x === text : text.test(x),
+  );
 const waitFor = async (text: string | RegExp) => {
   for (let i = 0; i < 150 && !shows(text); i++) {
     await act(() => wait(50));
@@ -98,5 +110,78 @@ test('girilen küp hatasıyla yakalanır, düzeltilince çözülür ve kaldığ�
   await press('Çözümü göster');
   await waitFor(/^\d+ hamle$/m);
   expect(getSaved().cubes.cube3.state).toEqual(cube);
-  expect(getSaved().cubes.cube3.solution).toMatchObject({ mode: 'fast', index: 0 });
+  expect(getSaved().cubes.cube3.solution).toMatchObject({
+    mode: 'fast',
+    index: 0,
+  });
+}, 30000);
+
+/** Küpü parmakla çevirmenin yerine geçer. */
+const turn = (...tokens: string[]) =>
+  act(async () => {
+    const found = app.root.findAll(n => n.type === PuzzlePlay);
+    tokens.forEach(token => found[found.length - 1].props.onTurn(token));
+  });
+
+test('serbest oyunda hamleler sayılır, geri alınır ve çözülünce haber verilir', async () => {
+  await press('3x3 Küp');
+  await press('Serbest oyna');
+  expect(shows('Küp çözülmüş durumda')).toBe(true);
+  await turn('R', 'M');
+  expect(shows('2 hamle')).toBe(true);
+  await press('Geri al');
+  expect(getSaved().play.cube3).toMatchObject({
+    state: cube3.core.apply(cube3.core.solved, 'R'),
+    moves: 1,
+  });
+  await press('Karıştır');
+  expect(shows('0 hamle')).toBe(true);
+  const { state } = getSaved().play.cube3;
+  expect(cube3.core.isSolved(state)).toBe(false);
+  // Uygulama kapansa da küp kaldığı gibi durur.
+  await act(async () => app.unmount());
+  await open();
+  await press('3x3 Küp');
+  await press('Serbest oyna');
+  const solution = (await cube3.solveFast!(state))!;
+  await turn(
+    ...solution.flatMap(token =>
+      token.endsWith('2') ? [token[0], token[0]] : [token],
+    ),
+  );
+  expect(shows(/^Çözdün! \d+ hamle sürdü\.$/)).toBe(true);
+}, 30000);
+
+test('ders izlenir, elle yapılır ve tamamlanınca işaretlenir', async () => {
+  expect(shows('0/8 ders tamam')).toBe(true);
+  await press('3x3 Küp');
+  await press('Öğren');
+  await press('Ders 1, Hamleler');
+  await press('Başla');
+  await press('Sıra sende');
+  expect(button('Devam').props.disabled).toBe(true);
+
+  await turn("R'");
+  expect(shows("Bu R' oldu, geri alındı. Beklenen: R")).toBe(true);
+  await act(() => wait(600));
+  await turn('R');
+  expect(shows('Doğru, hepsini yaptın!')).toBe(true);
+
+  await press('Devam');
+  await press('Sıra sende');
+  await turn("U'");
+  await press('Devam');
+  await press('Sıra sende');
+  await turn('F');
+  expect(shows('Yarısı oldu, aynı yöne bir kez daha çevir.')).toBe(true);
+  await turn('F');
+  await press('Devam');
+  await press('Sıra sende');
+  await turn('R', 'U', "R'", "U'");
+  await press('Devam');
+  expect(shows('Ders tamam!')).toBe(true);
+  expect(getSaved().lessons.cube3).toEqual(['basics']);
+  await press('Sonraki ders');
+  expect(shows('Beyaz artı')).toBe(true);
+  expect(shows('Başla')).toBe(true);
 }, 30000);

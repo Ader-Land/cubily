@@ -10,6 +10,7 @@ import {
 import { type Camera, createCamera, facesEye, groupOrder, project, spin } from './camera';
 import type { MeshFace, TurnShape } from './mesh';
 import type { Timeline } from './timeline';
+import type { State } from '../engine/types';
 
 export type Rgb = readonly [number, number, number];
 
@@ -23,7 +24,16 @@ export interface PuzzleModel {
   faces: readonly MeshFace[];
   radius: number;
   colors: readonly Rgb[];
-  timeline: Timeline;
+}
+
+/** Küpün bir andaki hali. */
+export interface Scene {
+  state: State;
+  focus: readonly number[];
+  /** Dönmekte olan katman ve o anki açısı. */
+  turn?: { shape: TurnShape; angle: number };
+  /** Sıradaki hamlenin yönünü gösteren ok. */
+  arrow?: TurnShape['arrow'];
 }
 
 export interface PuzzleStyle {
@@ -38,11 +48,8 @@ export interface PuzzleStyle {
 export interface PuzzleFrame {
   width: number;
   height: number;
-  clock: number;
   yaw: number;
   pitch: number;
-  /** Sıradaki hamlenin oku görünsün mü? */
-  hint: boolean;
 }
 
 /** Işık sol üst önden gelir; yüzler birbirinden hafifçe ayrılır. */
@@ -170,24 +177,34 @@ function drawArrow(
   canvas.drawPath(path, paint);
 }
 
+/** Zaman çizgisinin `clock` anındaki görüntüsü. */
+export function sceneAt(timeline: Timeline, clock: number, hint: boolean): Scene {
+  'worklet';
+  const count = timeline.tokens.length;
+  const index = Math.max(0, Math.min(count, Math.floor(clock)));
+  const progress = easeTurn(clock - index);
+  const shape = index < count ? timeline.shapes[timeline.tokens[index]] : undefined;
+  const turning = shape !== undefined && progress > 0;
+  return {
+    state: timeline.states[index],
+    focus: timeline.focus[index],
+    turn: turning ? { shape, angle: shape.angle * progress } : undefined,
+    arrow: hint && shape && !turning ? shape.arrow : undefined,
+  };
+}
+
 export function drawPuzzle(
   canvas: SkCanvas,
   model: PuzzleModel,
   style: PuzzleStyle,
+  scene: Scene,
   frame: PuzzleFrame,
 ): void {
   'worklet';
-  const { faces, timeline, colors, radius } = model;
+  const { faces, colors, radius } = model;
+  const { state, focus, turn, arrow } = scene;
+  const shape = turn?.shape;
   const camera = createCamera(frame.yaw, frame.pitch, radius, frame.width, frame.height);
-  const moveCount = timeline.tokens.length;
-  const index = Math.max(0, Math.min(moveCount, Math.floor(frame.clock)));
-  const progress = easeTurn(frame.clock - index);
-  const state = timeline.states[index];
-  const focus = timeline.focus[index];
-  const shape: TurnShape | undefined =
-    index < moveCount ? timeline.shapes[timeline.tokens[index]] : undefined;
-  const turning = shape !== undefined && progress > 0;
-
   const fill = Skia.Paint();
   fill.setAntiAlias(true);
   const ring = Skia.Paint();
@@ -195,7 +212,7 @@ export function drawPuzzle(
   ring.setStyle(PaintStyle.Stroke);
 
   const { eye } = camera;
-  const order = turning
+  const order = shape
     ? groupOrder(
         eye[0] * shape.axis[0] + eye[1] * shape.axis[1] + eye[2] * shape.axis[2],
         shape.from,
@@ -204,12 +221,12 @@ export function drawPuzzle(
     : [0];
 
   for (const group of order) {
-    const spun = turning && group === 1;
+    const spun = group === 1;
     const place = (points: readonly number[]) =>
-      spun ? spin(points, shape.axis, shape.angle * progress) : points;
+      turn && spun ? spin(points, turn.shape.axis, turn.angle) : points;
 
     // Her grup dışbükeydir: göze dönük yüzleri çizmek yeterli, sıralama gerekmez.
-    if (turning) {
+    if (shape) {
       for (const cap of shape.caps) {
         const normal = place(cap.normal);
         if (cap.group === group && facesEye(camera, normal, place(cap.center))) {
@@ -224,7 +241,7 @@ export function drawPuzzle(
     const body = Skia.PathBuilder.Make();
     const seen: number[] = [];
     for (let i = 0; i < faces.length; i++) {
-      if (turning && shape.groups[i] !== group) {
+      if (shape && shape.groups[i] !== group) {
         continue;
       }
       if (facesEye(camera, place(faces[i].normal), place(faces[i].center))) {
@@ -251,7 +268,7 @@ export function drawPuzzle(
     }
   }
 
-  if (frame.hint && shape && !turning) {
-    drawArrow(canvas, camera, shape.arrow, style);
+  if (arrow) {
+    drawArrow(canvas, camera, arrow, style);
   }
 }

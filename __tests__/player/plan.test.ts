@@ -1,7 +1,7 @@
 import { seededRandom } from '../../src/engine/random';
 import tr from '../../src/i18n/tr.json';
 import { cube3 } from '../../src/puzzles/cube3';
-import { planFast, planTeaching, segmentAt } from '../../src/screens/solution/plan';
+import { planFast, planTeaching, segmentAt } from '../../src/player/plan';
 import { randomCube } from '../cube3/helpers';
 
 const { core } = cube3;

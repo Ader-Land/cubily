@@ -3,7 +3,7 @@ import { scramble } from '../../engine/random';
 import type { State } from '../../engine/types';
 import type { PuzzleDefinition } from '../../puzzles/types';
 import type { Mode } from '../../storage/savedCubes';
-import { type Plan, planFast, planTeaching } from './plan';
+import { type Plan, planFast, planTeaching } from '../../player/plan';
 
 export interface Solutions {
   start: State;

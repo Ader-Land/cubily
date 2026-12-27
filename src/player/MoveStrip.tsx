@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
-import type { PuzzleDefinition } from '../../puzzles/types';
-import { Txt } from '../../theme/Txt';
-import { useTheme } from '../../theme/theme';
+import type { PuzzleDefinition } from '../puzzles/types';
+import { Txt } from '../theme/Txt';
+import { useTheme } from '../theme/theme';
 
 const TILE = 46;
 const GAP = 4;
@@ -14,7 +14,8 @@ interface MoveStripProps {
   /** Şeritteki ilk hamlenin çözümdeki sırası. */
   offset: number;
   index: number;
-  onSelect: (index: number) => void;
+  /** Verilmezse hamlelere dokunulamaz. */
+  onSelect?: (index: number) => void;
 }
 
 /** Hamleler sırayla durur, sıradaki hamle işaretlidir. Dokunulan hamleye gidilir. */
@@ -46,7 +47,8 @@ export function MoveStrip({ puzzle, tokens, offset, index, onSelect }: MoveStrip
             accessibilityRole="button"
             accessibilityLabel={t(key, { ...params })}
             accessibilityState={{ selected: active }}
-            onPress={() => onSelect(offset + i)}
+            disabled={!onSelect}
+            onPress={() => onSelect?.(offset + i)}
             style={[styles.tile, active && { backgroundColor: colors.accent }]}
           >
             <Txt

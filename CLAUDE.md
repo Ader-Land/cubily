@@ -9,7 +9,8 @@ Küpleri çözen ve öğreten mobil uygulama. React Native CLI (Expo yok), TypeS
 ## Mimari
 - `src/engine/`: ortak motor (geometri, hamle, durum). Hiçbir küp türünü bilmez.
 - `src/puzzles/<tür>/`: her küp türü bir paket. `src/puzzles/index.ts` kayıt listesidir.
-- `src/render/`: Skia ile 3D çizim.
+- `src/render/`: Skia ile 3D çizim ve parmakla çevirme.
+- `src/player/`: hamle oynatıcı; çözüm ekranı ve dersler ortak kullanır.
 - `src/screens/`: ekranlar. Küpe özel kod içermez, her şeyi seçili küpün paketinden alır.
 - `src/i18n/`: arayüz metinleri (`tr.json`). Ekranlara sabit metin yazılmaz.
 - `src/storage/`: ilerleme ve ayarlar.

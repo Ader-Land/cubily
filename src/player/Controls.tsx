@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Txt } from '../../theme/Txt';
-import { useTheme } from '../../theme/theme';
+import { Txt } from '../theme/Txt';
+import { useTheme } from '../theme/theme';
 
 const KEY = 60;
 

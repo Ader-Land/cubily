@@ -24,6 +24,28 @@ export interface TeachingStep {
   focus: readonly number[];
 }
 
+/** Dersteki tek bir durum: önce izlenir, sonra elle yapılır. */
+export interface LessonCase {
+  text: Message;
+  /** Konuyla ilgisiz çıkartmalar boyasızdır (-1). */
+  start: State;
+  moves: readonly string[];
+  focus: readonly number[];
+  /** İlgili kareler solda kalıyorsa küp öbür yandan gösterilir. */
+  fromLeft?: boolean;
+}
+
+export interface Lesson {
+  id: string;
+  name: Message;
+  /** Dersin sonunda ne yapılabileceği, tek cümle. */
+  goal: Message;
+  intro: readonly Message[];
+  /** Anlatımın yanında duran küp. */
+  picture: State;
+  cases: readonly LessonCase[];
+}
+
 /** Renk girişinde sırayla gösterilen yüz. */
 export interface EntryFace {
   /** `Geometry.faces` içindeki sırası. */
@@ -47,7 +69,11 @@ export interface PuzzleDefinition {
   /** Karıştırmada kullanılan katmanlar. */
   scrambleFamilies: readonly string[];
   scrambleLength: number;
+  /** Parmakla çevrilebilen katmanlar. */
+  playFamilies: readonly string[];
   stages: readonly string[];
+  /** Öğrenilme sırasıyla. */
+  lessons: readonly Lesson[];
   /** Sorun yoksa boş liste. */
   validate(state: State): ValidationIssue[];
   /** Kısa çözüm için gereken veriyi önceden yükler; ilk çözüm bekletmez. */

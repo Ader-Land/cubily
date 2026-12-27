@@ -15,7 +15,9 @@
     "solve": "Küpümü çöz",
     "solveHint": "Renkleri gir, çözümünü adım adım izle.",
     "random": "Rastgele küp",
-    "randomHint": "Karışık bir küpün çözümünü izle."
+    "randomHint": "Karışık küpün çözümünü izle.",
+    "learn": "Öğren",
+    "playHint": "Karıştır, parmağınla çevir."
   },
   "entry": {
     "title": "Renkleri gir",
@@ -122,7 +124,16 @@
       "y'": "Küpün tamamını sağa çevir",
       "z": "Küpün tamamını sağa yatır",
       "z2": "Küpün tamamını sağa iki kez yatır",
-      "z'": "Küpün tamamını sola yatır"
+      "z'": "Küpün tamamını sola yatır",
+      "M": "Orta sütunu aşağı çevir",
+      "M2": "Orta sütunu iki kez çevir",
+      "M'": "Orta sütunu yukarı çevir",
+      "E": "Orta katı sağa çevir",
+      "E2": "Orta katı iki kez çevir",
+      "E'": "Orta katı sola çevir",
+      "S": "Ortadaki dilimi sağa yatır",
+      "S2": "Ortadaki dilimi iki kez çevir",
+      "S'": "Ortadaki dilimi sola yatır"
     },
     "stages": {
       "whiteCross": "Beyaz artı",
@@ -170,6 +181,88 @@
       "twistedCorner": "Bir köşe kendi yerinde dönmüş. Renkleri kontrol et; doğruysa köşeyi elinle çevirip düzeltmen gerekir.",
       "flippedEdge": "Bir kenar ters dönmüş. Renkleri kontrol et; doğruysa kenarı söküp ters takman gerekir.",
       "swappedPieces": "İki parça yer değiştirmiş. Renkleri kontrol et; doğruysa küp yanlış birleştirilmiş."
+    },
+    "lessons": {
+      "basics": {
+        "name": "Hamleler",
+        "goal": "Harfleri ve yönleri öğren.",
+        "first": "Her yüzün bir harfi var: U üst, D alt, R sağ, L sol, F ön, B arka.",
+        "second": "Harf tek başınaysa o yüzü, ona karşıdan bakınca saat yönünde çevir. R' ters yön, R2 iki kez demek."
+      },
+      "whiteCross": {
+        "goal": "Beyaz merkezin çevresine dört kenarı diz.",
+        "first": "Küpü beyaz merkez altta, sarı merkez üstte tut. Bundan sonraki derslerde hep böyle kalacak.",
+        "second": "Önce beyaz kenarları üstteki sarı merkezin çevresine diziyoruz (papatya), sonra tek tek alta indiriyoruz. Gri kareler şimdilik önemsiz."
+      },
+      "whiteCorners": {
+        "goal": "Dört beyaz köşeyle ilk katı bitir.",
+        "first": "Beyaz bir köşeyi üst katta bul. Üst katı çevirip onu, gideceği yerin tam üstüne getir.",
+        "second": "Sonra beyazın baktığı yöne göre üç yoldan biriyle indir. Köşe hep sağ önde dursun."
+      },
+      "middleLayer": {
+        "goal": "Orta kata dört kenarı yerleştir.",
+        "first": "Üst katta sarısı olmayan bir kenar bul. Üst katı çevirip ön rengini aynı renkteki merkezle buluştur.",
+        "second": "Kenar sağdaki ya da soldaki yerine inecek. Hangisi olduğunu üst rengi söyler."
+      },
+      "yellowCross": {
+        "goal": "Üstte sarı artıyı yap.",
+        "first": "Şimdilik yalnızca üstteki sarı kenarlara bak, köşeleri düşünme. Üç şekilden birini göreceksin: nokta, L ya da çizgi.",
+        "second": "Hepsinde aynı algoritma var. Nokta L olur, L çizgi olur, çizgi artı olur."
+      },
+      "yellowEdges": {
+        "goal": "Sarı kenarları merkezlerle eşle.",
+        "first": "Sarı artının yan renkleri de merkezlerle aynı olmalı. Üst katı çevirip en az iki kenarı eşleştir.",
+        "second": "Eşleşen iki kenar yan yana mı, karşılıklı mı? Küpü ona göre tut ve algoritmayı yap."
+      },
+      "cornerPlaces": {
+        "goal": "Sarı köşeleri doğru yerlerine taşı.",
+        "first": "Bir köşe, değdiği üç merkezin renklerini taşıyorsa doğru yerdedir. Yönü ters olabilir, onu sonraki derste düzelteceğiz.",
+        "second": "Doğru yerdeki köşeyi sağ önde tut; algoritma diğer üçünün yerini değiştirir."
+      },
+      "cornerTwists": {
+        "goal": "Köşeleri çevir, küpü bitir.",
+        "first": "Köşeler yerinde ama bazılarının sarısı yana bakıyor. Sağ öndeki köşeyi tek bir dörtlüyle çeviriyoruz.",
+        "second": "Bu sırada alt katlar bozulmuş görünür, korkma: son köşe de düzelince hepsi yerine gelir. Küpü elinde hiç döndürme."
+      }
+    },
+    "examples": {
+      "petalFlipped": "Beyaz kenar üstte ama beyazı öne bakıyor. Önce ön yüzü çevirip orta kata indir, sonra sağ yüzü yukarı çevir; beyaz bu kez düzgün çıkar.",
+      "cornerTwistNext": "Üst katı çevirip sıradaki köşeyi sağ öne getir, aynı dört hamleyi bu kez {{times}} kez yap. Sonra üst katı geri çevir: küp çözüldü!",
+      "moveRight": "R: sağ yüzü, ona sağdan bakıyormuş gibi saat yönünde çevir. Önden bakınca sağ sütun yukarı gider.",
+      "moveBackwards": "U': kesme işareti ters yön demek. Üst katı saat yönünün tersine çevir; önden bakınca sağa gider.",
+      "moveTwice": "F2: aynı yüzü iki kez çevir. Yarım turda yön fark etmez.",
+      "moveSequence": "Algoritma, sırayla yapılan hamlelerdir. Bu dörtlüyü derslerde çok göreceksin."
     }
+  },
+  "play": {
+    "title": "Serbest oyna",
+    "shuffle": "Karıştır",
+    "undo": "Geri al",
+    "start": "Küp çözülmüş durumda",
+    "moves": "{{count}} hamle",
+    "solved": "Çözdün! {{count}} hamle sürdü.",
+    "howTo": "Karesinden sürükle, o katman döner. Boşluktan sürükle, küpün tamamı döner.",
+    "cube": "{{name}}. Katmanları çevirmek için karelerinden sürükle."
+  },
+  "learn": {
+    "title": "Dersler",
+    "lesson": "Ders {{index}}",
+    "finished": "Tamamlandı.",
+    "progress": "{{done}}/{{total}} ders tamam",
+    "start": "Başla",
+    "watched": "Örnek bitti. Şimdi sen dene.",
+    "yourTurn": "Sıra sende",
+    "tryHint": "Hamleleri sırayla küpün üstünde yap: karesinden sürükle, katman döner.",
+    "hint": "İpucu",
+    "restart": "Baştan",
+    "next": "Devam",
+    "right": "Doğru, hepsini yaptın!",
+    "wrong": "Bu {{made}} oldu, geri alındı. Beklenen: {{expected}}",
+    "lessonDone": "Ders tamam!",
+    "following": "Sırada: {{name}}",
+    "allDone": "Bütün dersleri bitirdin. Artık {{name}} çözebilirsin.",
+    "back": "Derslere dön",
+    "nextLesson": "Sonraki ders",
+    "half": "Yarısı oldu, aynı yöne bir kez daha çevir."
   }
 }

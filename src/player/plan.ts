@@ -1,11 +1,11 @@
-import type { State } from '../../engine/types';
-import type { Message, PuzzleDefinition, TeachingStep } from '../../puzzles/types';
+import type { State } from '../engine/types';
+import type { Message, PuzzleDefinition, TeachingStep } from '../puzzles/types';
 import {
   buildTimeline,
   followStickers,
   type Timeline,
   type TimelineMove,
-} from '../../render/timeline';
+} from '../render/timeline';
 
 /** Zaman çizgisinde bir arada oynatılan parça: öğreticide bir adım, kısa çözümde hepsi. */
 export interface Segment {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 import { Txt } from '../theme/Txt';
 import { useTheme } from '../theme/theme';
 
@@ -9,10 +9,11 @@ interface ChoiceProps {
   onPress: () => void;
   /** Ekrandaki asıl iş. */
   main?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
 /** Ne yapacağı altında yazan büyük düğme. */
-export function Choice({ title, detail, onPress, main }: ChoiceProps) {
+export function Choice({ title, detail, onPress, main, style }: ChoiceProps) {
   const { colors } = useTheme();
   const ink = main && { color: colors.onAccent };
   return (
@@ -23,6 +24,7 @@ export function Choice({ title, detail, onPress, main }: ChoiceProps) {
         styles.box,
         { backgroundColor: main ? colors.accent : colors.raised },
         pressed && styles.pressed,
+        style,
       ]}
     >
       <Txt variant="heading" style={ink}>

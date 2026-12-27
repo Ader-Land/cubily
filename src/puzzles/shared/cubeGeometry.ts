@@ -52,20 +52,28 @@ export function createCubeGeometry(n: number): Geometry {
   };
 }
 
+/** Orta dilimler, yönünü aldıkları yüzle. */
+const SLICES = [
+  ['M', 'L'],
+  ['E', 'D'],
+  ['S', 'F'],
+] as const;
+
 const normalOf = (id: string): Vec3 => FACES.find(f => f.id === id)!.normal;
 
-/** Dış yüz hamleleri (U R F D L B) ve küpü bütün olarak çevirme (x y z). */
+/** Dış yüz hamleleri (U R F D L B), tek sayılı küplerde orta dilimler (M E S) ve küpü bütün olarak çevirme (x y z). */
 export function cubeTurnFamilies(n: number): TurnFamily[] {
   const half = n / 2;
-  const family = (name: string, face: string, from: number): TurnFamily => ({
+  const family = (name: string, face: string, from: number, to = half): TurnFamily => ({
     name,
     axis: normalOf(face),
     order: 4,
     from,
-    to: half,
+    to,
   });
   return [
     ...FACES.map(f => family(f.id, f.id, half - 1)),
+    ...(n % 2 === 1 ? SLICES.map(([name, face]) => family(name, face, -0.5, 0.5)) : []),
     family('x', 'R', -half),
     family('y', 'U', -half),
     family('z', 'F', -half),
