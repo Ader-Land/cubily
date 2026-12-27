@@ -8,7 +8,7 @@ import { InvalidStateError } from '../../src/puzzles/types';
 import { randomCube } from './helpers';
 
 const { core } = cube3;
-const keys = (state: State) => cube3.validate(state).map(i => i.key.replace('cube.issues.', ''));
+const keys = (state: State) => cube3.validate(state).map(i => i.key.replace('issues.', ''));
 
 function edit(state: State, change: (draft: number[]) => void): State {
   const draft = [...state];
@@ -85,7 +85,7 @@ test('var olmayan parçanın yerini gösterir', () => {
     [s[f], s[d]] = [s[d], s[f]];
   });
   const issues = cube3.validate(state);
-  expect(issues.every(i => i.key === 'cube.issues.unknownEdge')).toBe(true);
+  expect(issues.every(i => i.key === 'issues.unknownEdge')).toBe(true);
   expect(issues.flatMap(i => i.stickers)).toEqual(expect.arrayContaining([u, f]));
   expect(issues.flatMap(i => i.stickers)).not.toContain(b);
 });
@@ -100,5 +100,5 @@ test('hata metinleri Türkçe ve eksiksiz yazılır', async () => {
   const i18n = createInstance();
   await i18n.init({ lng: 'tr', resources: { tr: { translation: tr } } });
   const [red] = cube3.validate(edit(core.solved, d => (d[0] = 1)));
-  expect(i18n.t(red.key, { ...red.params })).toBe('10 kırmızı kare var, 9 olmalı.');
+  expect(i18n.t(red.key, { ...red.params })).toBe('10 kırmızı var, 9 olmalı.');
 });

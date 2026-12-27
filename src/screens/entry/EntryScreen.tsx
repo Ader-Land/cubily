@@ -18,7 +18,7 @@ import {
   undo,
 } from '../../puzzles/entry';
 import type { ValidationIssue } from '../../puzzles/types';
-import { DEFAULT_ANGLE, faceAngle, pieceAngle } from '../../render/camera';
+import { faceAngle, pieceAngle } from '../../render/camera';
 import { PuzzleView } from '../../render/PuzzleView';
 import { buildTimeline } from '../../render/timeline';
 import { usePuzzleAngle } from '../../render/usePuzzleAngle';
@@ -55,7 +55,7 @@ export function EntryScreen({ navigation, route }: ScreenProps<'Entry'>) {
   const face = cursor === undefined ? browsed : stickers[cursor].face;
 
   const { yaw, pitch, lookAt } = usePuzzleAngle(
-    face === undefined ? DEFAULT_ANGLE : faceAngle(faces[face].normal),
+    face === undefined ? puzzle.angle : faceAngle(faces[face].normal),
   );
   const clock = useSharedValue(0);
   const hint = useSharedValue(false);
@@ -98,7 +98,7 @@ export function EntryScreen({ navigation, route }: ScreenProps<'Entry'>) {
   const showIssue = (issue?: ValidationIssue) => {
     const marked = (issue?.stickers ?? []).map(i => stickers[i]);
     const piece = marked.filter(s => s.piece === marked[0].piece);
-    lookAt(piece.length > 0 ? pieceAngle(piece.map(s => s.normal)) : DEFAULT_ANGLE);
+    lookAt(piece.length > 0 ? pieceAngle(piece.map(s => s.normal)) : puzzle.angle);
   };
 
   const goToFace = (next: number) => {

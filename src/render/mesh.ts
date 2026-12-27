@@ -33,7 +33,13 @@ export interface TurnShape {
   groups: readonly number[];
   caps: readonly MeshCap[];
   /** Dönüş yönünde, dönen katmanı çevreleyen yol ve her noktasının yüz yönü. */
-  arrow: { points: readonly number[]; normals: readonly number[]; heads: number };
+  arrow: {
+    points: readonly number[];
+    normals: readonly number[];
+    heads: number;
+    /** Dönecek çıkartmaların sayısı. */
+    moving: number;
+  };
 }
 
 const TILE_SIZE = 0.87;
@@ -75,6 +81,15 @@ function capOutline(geometry: Geometry, axis: Vec3, depth: number): Vec3[] {
   return unique.sort((a, b) => angle(a) - angle(b));
 }
 
+/** Eksene dik düzlemin, çıkartmanın kenarlarını kestiği noktalar. */
+function cutOutline(outline: readonly Vec3[], axis: Vec3, depth: number): Vec3[] {
+  return outline.flatMap((a, i) => {
+    const b = outline[(i + 1) % outline.length];
+    const [from, to] = [dot(a, axis) - depth, dot(b, axis) - depth];
+    return from * to < 0 ? [add(a, scale(subtract(b, a), from / (from - to)))] : [];
+  });
+}
+
 /** Katmanın yan yüzlerindeki çıkartmalardan geçen, kenarlarda köşeyi dönen kapalı yol. */
 function arrowPath(stickers: readonly Sticker[], turn: Turn): TurnShape['arrow'] {
   const { axis } = turn.family;
@@ -89,24 +104,30 @@ function arrowPath(stickers: readonly Sticker[], turn: Turn): TurnShape['arrow']
   const backwards = turn.amount * 2 > turn.family.order;
   const angle = angleAround(axis, backwards ? 1 : -1);
   const ring = side
-    .filter(s => Math.abs(dot(s.center, axis) - depth) < EPSILON)
-    .sort((a, b) => angle(a.center) - angle(b.center));
+    .map(({ normal, outline }) => ({ normal, cut: cutOutline(outline, axis, depth) }))
+    .filter(({ cut }) => cut.length === 2)
+    .sort((a, b) => angle(mean(a.cut)) - angle(mean(b.cut)));
 
   const points: Vec3[] = [];
   const normals: Vec3[] = [];
   ring.forEach((sticker, i) => {
     const next = ring[(i + 1) % ring.length];
-    points.push(add(sticker.center, scale(sticker.normal, ARROW_LIFT)));
+    points.push(add(mean(sticker.cut), scale(sticker.normal, ARROW_LIFT)));
     normals.push(sticker.normal);
-    const shared = sticker.outline.filter(p => next.outline.some(q => same(p, q)));
-    if (shared.length > 0) {
+    const shared = sticker.cut.find(p => next.cut.some(q => same(p, q)));
+    if (shared) {
       const outward = add(sticker.normal, next.normal);
-      points.push(add(mean(shared), scale(outward, ARROW_LIFT / 2)));
+      points.push(add(shared, scale(outward, ARROW_LIFT / 2)));
       normals.push(outward);
     }
   });
   const count = backwards ? turn.family.order - turn.amount : turn.amount;
-  return { points: points.flat(), normals: normals.flat(), heads: count };
+  return {
+    points: points.flat(),
+    normals: normals.flat(),
+    heads: count,
+    moving: stickers.filter(s => moving.has(s.piece)).length,
+  };
 }
 
 export function buildTurnShape(core: PuzzleCore, token: string): TurnShape {

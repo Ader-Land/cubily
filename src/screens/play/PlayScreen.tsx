@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { scramble } from '../../engine/random';
 import { puzzleOf, type ScreenProps } from '../../navigation/routes';
-import { DEFAULT_ANGLE } from '../../render/camera';
 import { PuzzlePlay } from '../../render/PuzzlePlay';
 import { useBoard } from '../../render/useBoard';
 import { usePuzzleAngle } from '../../render/usePuzzleAngle';
@@ -31,7 +30,7 @@ export function PlayScreen({ navigation, route }: ScreenProps<'Play'>) {
   /** Hamleler arka arkaya hızlı gelebilir; her biri bir öncekinin sonucunu görmeli. */
   const latest = useRef(game);
   const board = useBoard(puzzle, game.state);
-  const { yaw, pitch, lookAt, turnAround } = usePuzzleAngle();
+  const { yaw, pitch, lookAt, turnAround } = usePuzzleAngle(puzzle.angle);
   const [viewMoved, setViewMoved] = useState(false);
   const [asking, setAsking] = useState(false);
 
@@ -105,7 +104,7 @@ export function PlayScreen({ navigation, route }: ScreenProps<'Play'>) {
           label={t('solution.resetViewShort')}
           disabled={!viewMoved}
           onPress={() => {
-            lookAt(DEFAULT_ANGLE);
+            lookAt(puzzle.angle);
             setViewMoved(false);
           }}
         />

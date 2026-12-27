@@ -1,6 +1,7 @@
 import type { State } from '../../engine/types';
 import { readCubies } from '../cube3/cubies';
-import { checkColors, checkPieces, COLOR_IDS } from '../shared/cubeFaces';
+import { checkColors, checkPieces } from '../shared/checks';
+import { COLOR_IDS } from '../shared/cubeFaces';
 import type { ValidationIssue } from '../types';
 import { centersFrom, CORNER_SLOTS, toCube3 } from './core';
 
@@ -8,7 +9,7 @@ import { centersFrom, CORNER_SLOTS, toCube3 } from './core';
 const ANY_HOLD = COLOR_IDS.map((_, face) => face);
 
 export function validateCube2(state: State): ValidationIssue[] {
-  const colors = checkColors(state);
+  const colors = checkColors(state, COLOR_IDS);
   if (colors.length > 0) {
     return colors;
   }
@@ -19,5 +20,5 @@ export function validateCube2(state: State): ValidationIssue[] {
   // Köşelerin her dizilişi mümkündür; tek kural, dönüşlerin toplamının tutmasıdır.
   const { corners } = readCubies(toCube3(state, centersFrom(state, 'DBL')));
   const twist = corners.reduce((sum, c) => sum + c!.turn, 0);
-  return twist % 3 === 0 ? [] : [{ key: 'cube.issues.twistedCorner', stickers: [] }];
+  return twist % 3 === 0 ? [] : [{ key: 'issues.twistedCorner', stickers: [] }];
 }

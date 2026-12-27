@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { puzzleOf, type ScreenProps } from '../../navigation/routes';
 import type { Message } from '../../puzzles/types';
-import { DEFAULT_ANGLE } from '../../render/camera';
 import { PuzzleView } from '../../render/PuzzleView';
 import { usePuzzleAngle } from '../../render/usePuzzleAngle';
 import { getSaved, type Mode, saveCube } from '../../storage/savedCubes';
@@ -37,10 +36,10 @@ export function SolutionScreen({ navigation, route }: ScreenProps<'Solution'>) {
   const player = usePlayback(plan);
   const { index } = player;
 
-  const { yaw, pitch, lookAt } = usePuzzleAngle();
+  const { yaw, pitch, lookAt } = usePuzzleAngle(puzzle.angle);
   const [viewMoved, setViewMoved] = useState(false);
   const resetView = () => {
-    lookAt(DEFAULT_ANGLE);
+    lookAt(puzzle.angle);
     setViewMoved(false);
   };
 

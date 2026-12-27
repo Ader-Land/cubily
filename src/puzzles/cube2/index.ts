@@ -3,7 +3,7 @@ import { cubeBasics } from '../shared/cubeFaces';
 import { InvalidStateError, type PuzzleDefinition } from '../types';
 import { cube2Core } from './core';
 import { CUBE2_LESSONS } from './lessons';
-import { cube2Tables, solveCube2 } from './solver';
+import { cube2Solver, solveCube2 } from './solver';
 import { CUBE2_STAGES, solveTeachingCube2 } from './teaching';
 import { validateCube2 } from './validate';
 
@@ -23,7 +23,8 @@ export const cube2: PuzzleDefinition = {
   lessons: CUBE2_LESSONS,
   validate: validateCube2,
   prepareFast: async () => {
-    cube2Tables();
+    // Tablolar ilk okunuşta hesaplanır.
+    cube2Solver.tables.at(0);
   },
   solveFast: async state => {
     assertValid(state);

@@ -35,7 +35,6 @@ test('hamlesiz plan boştur', () => {
 
 test.each(puzzles.map(p => [p.id, p] as const))('%s: her hamlenin sözle anlatımı yazılmış', (_, puzzle) => {
   for (const token of puzzle.core.turns.keys()) {
-    const name = puzzle.describeTurn(token).key.replace('cube.turns.', '');
-    expect(tr.cube.turns).toHaveProperty([name]);
+    expect(tr).toHaveProperty(puzzle.describeTurn(token).key.split('.'));
   }
 });

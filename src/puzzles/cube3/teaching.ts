@@ -1,8 +1,9 @@
 import { parseAlgorithm, turnToken } from '../../engine/notation';
 import type { State } from '../../engine/types';
 import type { TeachingStep } from '../types';
-import { CENTERS, CORNERS, cubieMove, EDGES, slotStickers } from './cubies';
+import { CENTERS, CORNERS, cubieMove, slotStickers } from './cubies';
 import { FACE } from '../shared/cubeFaces';
+import { all, TeachingRun, type Test } from '../shared/teachingRun';
 import { cube3Core } from './core';
 
 export const CUBE3_STAGES = [
@@ -31,9 +32,6 @@ export const ALGORITHMS = {
   cornerTwist: "R' D' R D",
 } as const;
 
-/** Hiçbir aşama bu kadar adım sürmez; sürerse çözücüde hata vardır. */
-const MAX_STEPS_PER_STAGE = 24;
-
 const center = (state: State, face: number) => state[CENTERS[face]];
 const turns = (name: string, amount: number) => (amount ? [turnToken(name, amount, 4)] : []);
 
@@ -44,79 +42,12 @@ const Y_TURNS = QUARTERS.map(y => turns('y', y));
 /** Küpü yana çevirip üst katı döndürerek ulaşılabilen 16 duruş, kısadan uzuna. */
 const U_AND_Y_TURNS = Y_TURNS.flatMap(y => U_TURNS.map(u => [...y, ...u])).sort(byLength);
 
-type Test = (state: State) => boolean;
-
-/** Küpü adım adım çözerken yapılanları yazar. Metinler `id` bölümünden okunur. */
-export class TeachingRun {
-  state: State;
-  readonly steps: TeachingStep[] = [];
-  private readonly id: string;
-
-  constructor(state: State, id: string) {
-    this.state = state;
-    this.id = id;
-  }
-
-  /** Şartı sağlayan en kısa hazırlığı bulur. */
-  find(options: readonly string[][], test: Test): string[] | undefined {
-    return options.find(option => test(cube3Core.apply(this.state, option)));
-  }
-
-  step(
-    stage: string,
-    text: string,
-    prepare: string[],
-    algorithm: string,
-    target?: string,
-    params?: Record<string, number>,
-  ): void {
-    const ready = cube3Core.apply(this.state, prepare);
-    const moves = parseAlgorithm(algorithm);
-    this.steps.push({
-      stage,
-      text: { key: `${this.id}.steps.${text}`, ...(params && { params }) },
-      prepare,
-      moves,
-      focus: target ? this.locate(slotStickers(target).map(s => ready[s])) : [],
-    });
-    this.state = cube3Core.apply(ready, moves);
-  }
-
-  /** Küp verilen yöne çevrilmiş olarak başlıyorsa, çevirmeyi ilk adım olarak yazar. */
-  holdFirst(stage: string, text: string, hold: string[], target: string): void {
-    this.state = cube3Core.apply(this.state, cube3Core.invert(hold));
-    this.step(stage, text, hold, '', target);
-  }
-
-  /** Verilen renklerdeki parçanın şu an bulunduğu yer. */
-  private locate(colors: readonly number[]): readonly number[] {
-    const wanted = [...colors].sort().join();
-    return [...CORNERS, ...EDGES].find(
-      slot => slot.map(s => this.state[s]).sort().join() === wanted,
-    )!;
-  }
-
-  repeat(done: Test, next: () => void): void {
-    for (let i = 0; !done(this.state); i++) {
-      if (i === MAX_STEPS_PER_STAGE) {
-        throw new Error('Öğretici çözüm ilerlemiyor');
-      }
-      next();
-    }
-  }
-}
-
 /** `slot` içindeki parça, bulunduğu yüzlerin merkezleriyle aynı renkte mi? */
 function fits(slot: string): Test {
   const places = slotStickers(slot);
   const faces = places.map(s => cube3Core.geometry.stickers[s].face);
   return state => places.every((s, i) => state[s] === center(state, faces[i]));
 }
-
-const all =
-  (tests: readonly Test[]): Test =>
-  state =>
-    tests.every(test => test(state));
 
 const [UF_U, UF_F] = slotStickers('UF');
 const [UFR_U, UFR_F, UFR_R] = slotStickers('UFR');
@@ -126,7 +57,7 @@ const SIDES = ['F', 'R', 'B', 'L'];
 
 /** Çözülmüş ya da bozuk, doğrulanmış her küpü başlangıç yöntemiyle çözer. */
 export function solveTeachingCube3(state: State): TeachingStep[] {
-  const run = new TeachingRun(state, 'cube3');
+  const run = new TeachingRun(cube3Core, state, 'cube3');
   if (cube3Core.isSolved(state)) {
     return [];
   }
@@ -174,7 +105,7 @@ function whiteCross(run: TeachingRun): void {
       for (const { slot, text, moves } of cases) {
         const prepare = run.find(U_AND_Y_TURNS, whiteAt(slot));
         if (prepare) {
-          run.step('whiteCross', text, prepare, moves, slot);
+          run.step('whiteCross', text, prepare, moves, slotStickers(slot));
           return;
         }
       }
@@ -186,7 +117,7 @@ function whiteCross(run: TeachingRun): void {
       U_AND_Y_TURNS,
       s => s[UF_U] === WHITE && s[UF_F] === center(s, FACE.F),
     )!;
-    run.step('whiteCross', 'petalDown', prepare, 'F2', 'UF');
+    run.step('whiteCross', 'petalDown', prepare, 'F2', slotStickers('UF'));
   });
 }
 
@@ -205,16 +136,16 @@ export function whiteCorners(run: TeachingRun): void {
         Y_TURNS,
         s => stuck.some(p => s[p] === WHITE) && !cornerFits(s),
       )!;
-      run.step('whiteCorners', 'cornerOut', turn, ALGORITHMS.cornerRight, 'DFR');
+      run.step('whiteCorners', 'cornerOut', turn, ALGORITHMS.cornerRight, slotStickers('DFR'));
       return;
     }
-    const ready = cube3Core.apply(run.state, prepare);
+    const ready = run.after(prepare);
     if (ready[UFR_R] === WHITE) {
-      run.step('whiteCorners', 'cornerRight', prepare, ALGORITHMS.cornerRight, 'UFR');
+      run.step('whiteCorners', 'cornerRight', prepare, ALGORITHMS.cornerRight, slotStickers('UFR'));
     } else if (ready[UFR_F] === WHITE) {
-      run.step('whiteCorners', 'cornerFront', prepare, ALGORITHMS.cornerFront, 'UFR');
+      run.step('whiteCorners', 'cornerFront', prepare, ALGORITHMS.cornerFront, slotStickers('UFR'));
     } else {
-      run.step('whiteCorners', 'cornerTop', prepare, ALGORITHMS.cornerTop, 'UFR');
+      run.step('whiteCorners', 'cornerTop', prepare, ALGORITHMS.cornerTop, slotStickers('UFR'));
     }
   });
 }
@@ -233,11 +164,11 @@ function middleLayer(run: TeachingRun): void {
         Y_TURNS,
         s => stuck.every(p => s[p] !== YELLOW) && !edgeFits(s),
       )!;
-      run.step('middleLayer', 'edgeOut', turn, ALGORITHMS.edgeRight, 'FR');
-    } else if (goesTo(FACE.R)(cube3Core.apply(run.state, prepare))) {
-      run.step('middleLayer', 'edgeRight', prepare, ALGORITHMS.edgeRight, 'UF');
+      run.step('middleLayer', 'edgeOut', turn, ALGORITHMS.edgeRight, slotStickers('FR'));
+    } else if (goesTo(FACE.R)(run.after(prepare))) {
+      run.step('middleLayer', 'edgeRight', prepare, ALGORITHMS.edgeRight, slotStickers('UF'));
     } else {
-      run.step('middleLayer', 'edgeLeft', prepare, ALGORITHMS.edgeLeft, 'UF');
+      run.step('middleLayer', 'edgeLeft', prepare, ALGORITHMS.edgeLeft, slotStickers('UF'));
     }
   });
 }
@@ -298,7 +229,7 @@ export function cornerPlaces(run: TeachingRun, freeTop = false): void {
     }
     const prepare = run.find(freeTop ? U_AND_Y_TURNS : Y_TURNS, onlyFirst);
     if (prepare) {
-      run.step('cornerPlaces', 'cornersOneRight', prepare, ALGORITHMS.cornerCycle, 'UFR');
+      run.step('cornerPlaces', 'cornersOneRight', prepare, ALGORITHMS.cornerCycle, slotStickers('UFR'));
     } else {
       run.step('cornerPlaces', 'cornersNoneRight', [], ALGORITHMS.cornerCycle);
     }
@@ -311,11 +242,11 @@ export function cornerTwists(run: TeachingRun): void {
     s => tops.every(p => s[p] === YELLOW),
     () => {
       const prepare = run.find(U_TURNS, s => s[UFR_U] !== YELLOW)!;
-      const ready = cube3Core.apply(run.state, prepare);
+      const ready = run.after(prepare);
       // Köşe, algoritmanın iki tekrarında bir adım döner.
       const times = ready[UFR_R] === YELLOW ? TWIST_IF_RIGHT : 6 - TWIST_IF_RIGHT;
       const algorithm = Array(times).fill(ALGORITHMS.cornerTwist).join(' ');
-      run.step('cornerTwists', 'cornerTwist', prepare, algorithm, 'UFR', { times });
+      run.step('cornerTwists', 'cornerTwist', prepare, algorithm, slotStickers('UFR'), { times });
     },
   );
   const align = run.find(U_TURNS, all(TOP_CORNERS.map(fits)))!;

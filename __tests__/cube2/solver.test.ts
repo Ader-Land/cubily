@@ -1,6 +1,6 @@
 import { seededRandom } from '../../src/engine/random';
 import { cube2 } from '../../src/puzzles/cube2';
-import { cube2Tables, solveCube2, toCoordinates } from '../../src/puzzles/cube2/solver';
+import { cube2Solver, solveCube2, toCoordinates } from '../../src/puzzles/cube2/solver';
 import { randomCube2 } from './helpers';
 
 const { core } = cube2;
@@ -8,7 +8,7 @@ const TWISTS = 729;
 
 /** Çözülmüş küpten başlayarak bütün durumların gerçek uzaklığı; çözücüden bağımsız sayılır. */
 function allDistances(): { distance: Int8Array; counts: number[] } {
-  const { permMove, twistMove } = cube2Tables();
+  const [permMove, twistMove] = cube2Solver.tables.map(t => t.moves);
   const distance = new Int8Array(5040 * TWISTS).fill(-1);
   distance[0] = 0;
   let frontier = [0];
@@ -47,7 +47,7 @@ test('300 rastgele küpü, hangi yönde tutulursa tutulsun, en az hamleyle çöz
     const state = randomCube2(random);
     const moves = solveCube2(state);
     expect(core.isSolved(core.apply(state, moves))).toBe(true);
-    const { perm, twist } = toCoordinates(state);
+    const [perm, twist] = toCoordinates(state);
     expect(moves).toHaveLength(distance[perm * TWISTS + twist]);
   }
 });
@@ -58,7 +58,7 @@ test('en zor küpler de çözülür', () => {
   let slowest = 0;
   while (found < 5) {
     const state = randomCube2(random);
-    const { perm, twist } = toCoordinates(state);
+    const [perm, twist] = toCoordinates(state);
     if (distance[perm * TWISTS + twist] === 11) {
       const from = Date.now();
       const moves = solveCube2(state);

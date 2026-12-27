@@ -36,7 +36,7 @@ test('sabit sayılan köşe dahil, dönmüş köşeyi yakalar', () => {
   const random = seededRandom(9);
   for (const slot of ['UFR', 'URB', 'UBL', 'ULF', 'DFR', 'DRB', 'DBL', 'DLF']) {
     const twisted = cycle(randomCube2(random), slotStickers(slot));
-    expect(keys(twisted)).toEqual(['cube.issues.twistedCorner']);
+    expect(keys(twisted)).toEqual(['issues.twistedCorner']);
     expect(() => cube2.solveTeaching(twisted)).toThrow(InvalidStateError);
   }
 });
@@ -44,7 +44,7 @@ test('sabit sayılan köşe dahil, dönmüş köşeyi yakalar', () => {
 test('boş kareyi, fazla rengi ve olmayan köşeyi yerleriyle söyler', async () => {
   const change = (at: number, color: number) => core.solved.map((c, i) => (i === at ? color : c));
   expect(cube2.validate(change(5, -1))).toEqual([
-    { key: 'cube.issues.blank', params: { count: 1 }, stickers: [5] },
+    { key: 'issues.blank', params: { count: 1 }, stickers: [5] },
   ]);
   expect(cube2.validate(change(0, 1)).map(i => i.params)).toEqual([
     { color: 'red', count: 5, expected: 4 },
@@ -54,7 +54,7 @@ test('boş kareyi, fazla rengi ve olmayan köşeyi yerleriyle söyler', async ()
   const [u] = slotStickers('UFR');
   const [f] = slotStickers('FDL');
   const broken = cube2.validate(cycle(core.solved, [u, f]));
-  expect(broken.map(i => i.key)).toContain('cube.issues.unknownCorner');
+  expect(broken.map(i => i.key)).toContain('issues.unknownCorner');
   expect(broken.flatMap(i => i.stickers)).toEqual(expect.arrayContaining([u, f]));
   await expect(cube2.solveFast!(change(0, 1))).rejects.toThrow(InvalidStateError);
 });

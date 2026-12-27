@@ -2,7 +2,7 @@ import { parseAlgorithm } from '../../engine/notation';
 import type { PuzzleCore } from '../../engine/puzzleCore';
 import type { State } from '../../engine/types';
 import { BLANK } from '../entry';
-import type { Lesson, LessonCase } from '../types';
+import type { Lesson, LessonCase, Message } from '../types';
 
 interface LessonKitOptions {
   /** Metinlerin durduğu bölüm. */
@@ -38,7 +38,7 @@ export function createLessonKit({ id, core, home, always, slotStickers }: Lesson
     start: State,
     moves: string,
     focus: readonly number[] = [],
-    params?: Record<string, number>,
+    params?: Message['params'],
   ): LessonCase => ({
     text: { key, ...(params && { params }) },
     start,
@@ -47,8 +47,13 @@ export function createLessonKit({ id, core, home, always, slotStickers }: Lesson
   });
 
   /** Algoritmanın `slot` yerine oturttuğu parça. */
-  const placing = (key: string, moves: string, end: State, slot: string): LessonCase =>
-    example(key, before(end, moves), moves, comingTo(slot, moves));
+  const placing = (
+    key: string,
+    moves: string,
+    end: State,
+    slot: string,
+    params?: Message['params'],
+  ): LessonCase => example(key, before(end, moves), moves, comingTo(slot, moves), params);
 
   /** `next` durumuna götüren, `test` şartına uyan başlangıç; ara çevirmeler denenerek bulunur. */
   function leadingTo(next: State, moves: string, test: (s: State) => boolean): State {

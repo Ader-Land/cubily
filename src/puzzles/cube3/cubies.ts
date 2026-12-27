@@ -1,4 +1,4 @@
-/* eslint-disable no-bitwise */
+ 
 import type { State } from '../../engine/types';
 import { cross, dot } from '../../engine/vec';
 import { FACE, FACE_NAMES } from '../shared/cubeFaces';
@@ -112,16 +112,6 @@ export function fromCubies({ cp, co, ep, eo }: Cubies): State {
   CORNERS.forEach((slot, i) => paint(slot, CORNER_COLORS[cp[i]], co[i]));
   EDGES.forEach((slot, i) => paint(slot, EDGE_COLORS[ep[i]], eo[i]));
   return state;
-}
-
-export function permutationParity(p: readonly number[]): number {
-  let parity = 0;
-  for (let i = 0; i < p.length; i++) {
-    for (let j = 0; j < i; j++) {
-      parity ^= p[j] > p[i] ? 1 : 0;
-    }
-  }
-  return parity;
 }
 
 /** Bir hamlenin parçalara etkisi: i. yere `from[i]` yerindeki parça gelir, yönü `turn[i]` kadar değişir. */

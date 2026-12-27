@@ -8,10 +8,13 @@ import App from '../App';
 import { seededRandom } from '../src/engine/random';
 import { cube2 } from '../src/puzzles/cube2';
 import { cube3 } from '../src/puzzles/cube3';
+import { pyraminx } from '../src/puzzles/pyraminx';
 import { PuzzlePlay } from '../src/render/PuzzlePlay';
+import tr from '../src/i18n/tr.json';
 import { getSaved } from '../src/storage/savedCubes';
 import { randomCube2 } from './cube2/helpers';
 import { randomCube } from './cube3/helpers';
+import { randomPyraminx } from './pyraminx/helpers';
 import { slotStickers } from '../src/puzzles/cube3/cubies';
 
 const wait = (ms: number) =>
@@ -103,7 +106,7 @@ test('girilen küp hatasıyla yakalanır, düzeltilince çözülür ve kaldığ�
   await paintAll(cube, 10);
   await act(async () => app.unmount());
   await open();
-  expect(shows('3x3 Küp: Renk girişi, 16/54 kare')).toBe(true);
+  expect(shows('3x3 Küp: Renk girişi, 16/54 yer')).toBe(true);
   await press('Kaldığın yerden devam et');
   expect(shows('Kırmızı merkez sana, beyaz merkez yukarı baksın.')).toBe(true);
 
@@ -252,7 +255,7 @@ test('2x2 küp de aynı ekranlarda girilir ve çözülür', async () => {
   await press('2x2 Küp');
   await press('Küpümü çöz');
   expect(shows('Küpü istediğin gibi tut, sana bakan yüzün renklerini gir.')).toBe(true);
-  expect(shows('24 kare kaldı')).toBe(true);
+  expect(shows('24 yer kaldı')).toBe(true);
   for (const { face } of cube2.entryFaces) {
     for (let i = 0; i < 4; i++) {
       await press(COLORS[cube[face * 4 + i]]);
@@ -264,4 +267,29 @@ test('2x2 küp de aynı ekranlarda girilir ve çözülür', async () => {
   await press('Öğretici');
   expect(shows('Beyaz kat')).toBe(true);
   expect(getSaved().cubes.cube2.state).toEqual(cube);
+}, 30000);
+
+test('Pyraminx de aynı ekranlarda girilir, çözülür, öğretilir ve oynanır', async () => {
+  const state = randomPyraminx(seededRandom(14));
+  const names: Record<string, string> = tr.colors;
+  await press('Pyraminx');
+  await press('Küpümü çöz');
+  expect(shows(tr.pyraminx.faces.F)).toBe(true);
+  expect(shows('36 yer kaldı')).toBe(true);
+  for (const color of state) {
+    await press(names[pyraminx.colors[color].id]);
+  }
+  expect(shows('Renkler tamam')).toBe(true);
+  await press('Çözümü göster');
+  await waitFor(/^\d+ hamle$/m);
+  await press('Öğretici');
+  expect(shows(tr.pyraminx.stages.tips)).toBe(true);
+  expect(getSaved().cubes.pyraminx.state).toEqual(state);
+  await press('Geri');
+  await press('Öğren');
+  expect(shows(tr.pyraminx.stages.lastEdges)).toBe(true);
+  await press('Geri');
+  await press('Serbest oyna');
+  await act(async () => app.root.findByType(PuzzlePlay).props.onTurn('u'));
+  expect(shows('1 hamle')).toBe(true);
 }, 30000);

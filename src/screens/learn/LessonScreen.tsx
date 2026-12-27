@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { puzzleOf, type ScreenProps } from '../../navigation/routes';
-import { DEFAULT_ANGLE, LEFT_ANGLE } from '../../render/camera';
+import { mirrored } from '../../render/camera';
 import { PuzzleStill } from '../../render/PuzzlePicture';
 import { usePuzzleAngle } from '../../render/usePuzzleAngle';
 import { saveLessonDone } from '../../storage/savedCubes';
@@ -27,8 +27,8 @@ export function LessonScreen({ navigation, route }: ScreenProps<'Lesson'>) {
   const [page, setPage] = useState(0);
   const last = lesson.cases.length * 2 + 1;
   const caseAt = (p: number) => lesson.cases[Math.floor((p - 1) / 2)];
-  const angleAt = (p: number) => (caseAt(p)?.fromLeft ? LEFT_ANGLE : DEFAULT_ANGLE);
-  const view = usePuzzleAngle();
+  const angleAt = (p: number) => (caseAt(p)?.fromLeft ? mirrored(puzzle.angle) : puzzle.angle);
+  const view = usePuzzleAngle(puzzle.angle);
   const goOn = () => {
     view.lookAt(angleAt(page + 1));
     if (page + 1 === last) {

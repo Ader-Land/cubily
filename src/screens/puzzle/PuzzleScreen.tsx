@@ -23,7 +23,7 @@ export function PuzzleScreen({ navigation, route }: ScreenProps<'Puzzle'>) {
   const saved = cubes[puzzle.id];
   const lessonsDone = lessons[puzzle.id]?.length ?? 0;
   const work = unfinished(puzzle, saved);
-  const { yaw, pitch } = usePuzzleAngle();
+  const { yaw, pitch } = usePuzzleAngle(puzzle.angle);
   const clock = useSharedValue(0);
   const hint = useSharedValue(false);
   const timeline = React.useMemo(

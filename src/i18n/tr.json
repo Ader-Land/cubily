@@ -8,7 +8,7 @@
   },
   "progress": {
     "continue": "Kaldığın yerden devam et",
-    "entry": "Renk girişi, {{done}}/{{total}} kare",
+    "entry": "Renk girişi, {{done}}/{{total}} yer",
     "check": "Renkler girildi, çözüm bekliyor",
     "solution": "Çözüm, {{index}}/{{total}} hamle"
   },
@@ -25,17 +25,17 @@
     "undo": "Geri al",
     "clear": "Temizle",
     "solve": "Çözümü göster",
-    "left": "{{count}} kare kaldı",
+    "left": "{{count}} yer kaldı",
     "ready": "Renkler tamam",
-    "readyHint": "Bu küp çözülebilir. Bir kareyi değiştirmek için üstüne dokun.",
+    "readyHint": "Bu küp çözülebilir. Bir rengi değiştirmek için üstüne dokun.",
     "problem": "Renklerde bir sorun var",
-    "problemHint": "Yanlış kareye, sonra doğru renge dokun.",
+    "problemHint": "Önce yanlış rengin üstüne, sonra doğru renge dokun.",
     "showIssue": "Yerini gösterir",
-    "color": "{{color}}, {{count}} kare kaldı",
-    "colorOver": "{{color}}, {{count}} kare fazla",
-    "face": "{{name}} yüz, {{done}}/{{total}} kare boyalı",
-    "cube": "{{name}} yüz. Seçili kare: {{place}}. Kare seçmek için dokun, küpü çevirmek için sürükle.",
-    "cubeIdle": "{{name}}. Kare seçmek için dokun, küpü çevirmek için sürükle."
+    "color": "{{color}}, {{count}} yer kaldı",
+    "colorOver": "{{color}}, {{count}} tane fazla",
+    "face": "{{name}} yüz, {{done}}/{{total}} yer boyalı",
+    "cube": "{{name}} yüz. Seçili yer: {{place}}. Yer seçmek için dokun, küpü çevirmek için sürükle.",
+    "cubeIdle": "{{name}}. Yer seçmek için dokun, küpü çevirmek için sürükle."
   },
   "solution": {
     "fast": "Kısa",
@@ -68,6 +68,18 @@
     "yellow": "sarı",
     "orange": "turuncu",
     "blue": "mavi"
+  },
+  "issues": {
+    "blank": "Henüz boyanmamış {{count}} yer var.",
+    "colorCount": "{{count}} $t(colors.{{color}}) var, {{expected}} olmalı.",
+    "centers": "İki merkez aynı renkte. Her yüzün merkezi farklı renkte olmalı.",
+    "unknownCorner": "Bu köşedeki renkler hiçbir köşe parçasında bir arada bulunmaz.",
+    "unknownEdge": "Bu kenardaki renkler hiçbir kenar parçasında bir arada bulunmaz.",
+    "duplicateCorner": "Aynı köşe parçası iki yerde görünüyor.",
+    "duplicateEdge": "Aynı kenar parçası iki yerde görünüyor.",
+    "twistedCorner": "Bir köşe kendi yerinde dönmüş. Renkleri kontrol et; doğruysa köşeyi elinle çevirip düzeltmen gerekir.",
+    "flippedEdge": "Bir kenar ters dönmüş. Renkleri kontrol et; doğruysa kenarı söküp ters takman gerekir.",
+    "swappedPieces": "İki parça yer değiştirmiş. Renkleri kontrol et; doğruysa küp yanlış birleştirilmiş."
   },
   "cube": {
     "basics": "Hamleler",
@@ -116,18 +128,6 @@
       "S": "Ortadaki dilimi sağa yatır",
       "S2": "Ortadaki dilimi iki kez çevir",
       "S'": "Ortadaki dilimi sola yatır"
-    },
-    "issues": {
-      "blank": "Henüz boyanmamış {{count}} kare var.",
-      "colorCount": "{{count}} $t(colors.{{color}}) kare var, {{expected}} olmalı.",
-      "centers": "İki merkez aynı renkte. Her yüzün merkezi farklı renkte olmalı.",
-      "unknownCorner": "Bu köşedeki renkler hiçbir köşe parçasında bir arada bulunmaz.",
-      "unknownEdge": "Bu kenardaki renkler hiçbir kenar parçasında bir arada bulunmaz.",
-      "duplicateCorner": "Aynı köşe parçası iki yerde görünüyor.",
-      "duplicateEdge": "Aynı kenar parçası iki yerde görünüyor.",
-      "twistedCorner": "Bir köşe kendi yerinde dönmüş. Renkleri kontrol et; doğruysa köşeyi elinle çevirip düzeltmen gerekir.",
-      "flippedEdge": "Bir kenar ters dönmüş. Renkleri kontrol et; doğruysa kenarı söküp ters takman gerekir.",
-      "swappedPieces": "İki parça yer değiştirmiş. Renkleri kontrol et; doğruysa küp yanlış birleştirilmiş."
     },
     "examples": {
       "moveRight": "R: sağ yüzü, ona sağdan bakıyormuş gibi saat yönünde çevir. Önden bakınca sağ sütun yukarı gider.",
@@ -280,6 +280,91 @@
       }
     }
   },
+  "pyraminx": {
+    "name": "Pyraminx",
+    "hold": "Piramidi ekrandaki gibi tut: aynı renkler öne ve sağa baksın.",
+    "faces": {
+      "F": "Piramidi istediğin gibi tut, bir ucu yukarıda olsun. Sana bakan yüzün renklerini gir.",
+      "R": "Piramidi sola çevir, sağ yüz sana baksın.",
+      "L": "Piramidi bir kez daha sola çevir, sol yüz sana baksın.",
+      "D": "Ön yüze dön, sonra piramidi geriye yatır; alt yüz sana baksın."
+    },
+    "turns": {
+      "U": "Üst katı sola çevir",
+      "U'": "Üst katı sağa çevir",
+      "L": "Sol köşeyi iki katıyla aşağı çevir",
+      "L'": "Sol köşeyi iki katıyla yukarı çevir",
+      "R": "Sağ köşeyi iki katıyla yukarı çevir",
+      "R'": "Sağ köşeyi iki katıyla aşağı çevir",
+      "B": "Arka köşeyi iki katıyla sola çevir",
+      "B'": "Arka köşeyi iki katıyla sağa çevir",
+      "u": "Yalnızca üst ucu sola çevir",
+      "u'": "Yalnızca üst ucu sağa çevir",
+      "l": "Yalnızca sol ucu aşağı çevir",
+      "l'": "Yalnızca sol ucu yukarı çevir",
+      "r": "Yalnızca sağ ucu yukarı çevir",
+      "r'": "Yalnızca sağ ucu aşağı çevir",
+      "b": "Yalnızca arka ucu sola çevir",
+      "b'": "Yalnızca arka ucu sağa çevir",
+      "y": "Piramidin tamamını sola çevir",
+      "y'": "Piramidin tamamını sağa çevir"
+    },
+    "issues": {
+      "center": "Bu merkezdeki renkler hiçbir merkezde bu sırayla bulunmaz.",
+      "sameCenters": "Aynı üç renk birden çok merkezde görünüyor.",
+      "tip": "Bu ucun renkleri altındaki merkezle uyuşmuyor. Uç ve merkez aynı üç rengi taşır."
+    },
+    "examples": {
+      "layer": "R: sağ köşeyi iki katıyla birlikte, ona karşıdan bakıyormuş gibi saat yönünde çevir. Önden bakınca yukarı gider.",
+      "backwards": "U': kesme işareti ters yön demek. Üst katı saat yönünün tersine çevir; önden bakınca sağa gider.",
+      "tip": "u: küçük harf yalnızca ucu çevirir. Ucun üstünden sürükle.",
+      "sequence": "Algoritma, sırayla yapılan hamlelerdir. Bu üçlüyü kenarları yerleştirirken kullanacaksın."
+    },
+    "stages": {
+      "tips": "Uçlar",
+      "centers": "Merkezler",
+      "firstEdges": "Alt kenarlar",
+      "lastEdges": "Üst kenarlar"
+    },
+    "steps": {
+      "tip": "Bu ucun renkleri altındaki merkezle aynı hizada değil. Yalnızca ucu çevir, renkler buluşsun.",
+      "center": "Bu merkezin $t(colors.{{color}}) rengi yana bakıyor. Köşeyi iki katıyla çevir, $t(colors.{{color}}) alta gelsin.",
+      "edgeLeft": "Kenar üst katta solda dursun: öne bakan rengi ön yüzle aynı, $t(colors.{{color}}) rengi sol yüzde olsun. Son üç hamle onu ön yüzün altına indirir.",
+      "edgeRight": "Kenar üst katta sağda dursun: öne bakan rengi ön yüzle aynı, $t(colors.{{color}}) rengi sağ yüzde olsun. Son üç hamle onu ön yüzün altına indirir.",
+      "edgeOut": "Alt kattaki bu kenar yanlış ya da ters duruyor. Onu öne getirip üst kata çıkarıyoruz, sonra doğru yoldan indireceğiz.",
+      "topCenter": "Üst katı çevir, üstteki merkezin renkleri yüzlerin renkleriyle buluşsun.",
+      "shiftRight": "Üstteki üç kenarın hiçbiri yerinde değil. Soldaki kenar sağa ait; bu hamleler üçünü de birer sıra sağa kaydırır.",
+      "shiftLeft": "Üstteki üç kenarın hiçbiri yerinde değil. Sağdaki kenar sola ait; bu hamleler üçünü de birer sıra sola kaydırır.",
+      "flip": "Üstte bir kenar doğru, diğer ikisi yerinde ama ters. Doğru olanı arkada tut; hamleler öndeki ikisini çevirir ve piramit çözülür."
+    },
+    "lessons": {
+      "basics": {
+        "goal": "Harfleri ve yönleri öğren.",
+        "first": "Her köşenin bir harfi var: U üst, L sol, R sağ, B arka. Harf tek başınaysa köşeyi, ona karşıdan bakınca saat yönünde çevir. R' ters yön demek.",
+        "second": "Büyük harf köşeyi iki katıyla, küçük harf yalnızca ucunu çevirir. Üç çevirişte her şey başa döner."
+      },
+      "tips": {
+        "goal": "Dört ucu altlarındaki merkezle buluştur.",
+        "first": "Piramidin dört ucu yalnızca kendi çevresinde döner, en kolay parçalar onlardır.",
+        "second": "Ucun hemen altındaki üç renkli parçaya merkez diyoruz. Ucu, renkleri merkezin renkleriyle aynı hizaya gelene kadar çevir. Gri yerler şimdilik önemsiz."
+      },
+      "centers": {
+        "goal": "Alttaki üç merkezin aynı rengini alta getir.",
+        "first": "Merkezler de yer değiştirmez, yalnızca döner. Alttaki üç merkezin ortak bir rengi var; alt yüz o renk olacak. Örneklerde bu renk sarı.",
+        "second": "Sarısı yana bakan merkezin köşesini iki katıyla çevir. Üçü de bitince ön, sağ ve sol yüzün rengi de belli olur."
+      },
+      "firstEdges": {
+        "goal": "Üç kenarı indir, alt katı bitir.",
+        "first": "Kenarların iki rengi vardır. Üst katta sarısı olan bir kenar bul; diğer rengi hangi yüzünse o yüzü kendine çevir.",
+        "second": "Üst katı, kenarın o rengi öne bakana kadar çevir. Kenar solda kaldıysa sağ köşeyle, sağda kaldıysa sol köşeyle indirilir."
+      },
+      "lastEdges": {
+        "goal": "Üstteki kenarları yerleştir, piramidi bitir.",
+        "first": "Önce üst katı çevirip üstteki merkezi yüzlerle buluştur. Geriye en çok üç kenar kalır.",
+        "second": "Hiçbiri yerinde değilse üçünü birden kaydır. Sonra ikisi ters kaldıysa onları çevir. İki algoritmayla her durum biter."
+      }
+    }
+  },
   "play": {
     "title": "Serbest oyna",
     "shuffle": "Karıştır",
@@ -287,8 +372,8 @@
     "start": "Küp çözülmüş durumda",
     "moves": "{{count}} hamle",
     "solved": "Çözdün! {{count}} hamle sürdü.",
-    "howTo": "Karesinden sürükle, o katman döner. Boşluktan sürükle, küpün tamamı döner.",
-    "cube": "{{name}}. Katmanları çevirmek için karelerinden sürükle.",
+    "howTo": "Küpün üstünden sürükle, o katman döner. Boşluktan sürükle, tamamı döner.",
+    "cube": "{{name}}. Katmanları çevirmek için küpün üstünden sürükle.",
     "askTitle": "Yeni küp karıştırılsın mı?",
     "askDetail": "Çözmekte olduğun küp silinir, {{count}} hamlen gider."
   },
@@ -300,7 +385,7 @@
     "start": "Başla",
     "watched": "Örnek bitti. Şimdi sen dene.",
     "yourTurn": "Sıra sende",
-    "tryHint": "Hamleleri sırayla küpün üstünde yap: karesinden sürükle, katman döner.",
+    "tryHint": "Hamleleri sırayla yap: küpün üstünden sürükle, katman döner.",
     "hint": "İpucu",
     "restart": "Baştan",
     "next": "Devam",

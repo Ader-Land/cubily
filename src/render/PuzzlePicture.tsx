@@ -5,7 +5,6 @@ import { type SharedValue, useDerivedValue, useSharedValue } from 'react-native-
 import type { State } from '../engine/types';
 import type { PuzzleDefinition } from '../puzzles/types';
 import { useTheme } from '../theme/theme';
-import { DEFAULT_PITCH, DEFAULT_YAW } from './camera';
 import { drawPuzzle, type PuzzleModel, type PuzzleStyle, type Scene, sceneAt, toRgb } from './drawPuzzle';
 import { buildFaces } from './mesh';
 import { buildTimeline, type Timeline } from './timeline';
@@ -88,8 +87,8 @@ export function PuzzleStill({ puzzle, state, style }: PuzzleStillProps) {
   const timeline = useMemo(() => buildTimeline(puzzle.core, state, []), [puzzle, state]);
   const clock = useSharedValue(0);
   const hint = useSharedValue(false);
-  const yaw = useSharedValue(DEFAULT_YAW);
-  const pitch = useSharedValue(DEFAULT_PITCH);
+  const yaw = useSharedValue(puzzle.angle.yaw);
+  const pitch = useSharedValue(puzzle.angle.pitch);
   const size = useSharedValue({ width: 0, height: 0 });
   return (
     <View style={style} pointerEvents="none" importantForAccessibility="no-hide-descendants">

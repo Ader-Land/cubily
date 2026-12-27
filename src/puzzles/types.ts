@@ -1,5 +1,6 @@
 import type { PuzzleCore } from '../engine/puzzleCore';
 import type { State } from '../engine/types';
+import type { Angle } from '../render/camera';
 
 /** Arayüz metnine başvuru; metinler src/i18n içindedir. */
 export interface Message {
@@ -60,6 +61,8 @@ export interface PuzzleDefinition {
   name: Message;
   /** Renkler girilirken ve çözüme başlarken küpün nasıl tutulacağı. */
   hold: Message;
+  /** Küpün en iyi göründüğü bakış. */
+  angle: Angle;
   /** Hamlenin sözle anlatımı. */
   describeTurn(token: string): Message;
   core: PuzzleCore;

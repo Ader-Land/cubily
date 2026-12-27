@@ -202,7 +202,9 @@ export function drawPuzzle(
 ): void {
   'worklet';
   const { faces, colors, radius } = model;
-  const { state, focus, turn, arrow } = scene;
+  const { state, turn, arrow } = scene;
+  // Yalnızca işaretli parça dönecekse onu ok gösterir; çerçeve rengini kapatmasın.
+  const focus = arrow && arrow.moving <= scene.focus.length ? [] : scene.focus;
   const shape = turn?.shape;
   const camera = createCamera(frame.yaw, frame.pitch, radius, frame.width, frame.height);
   const fill = Skia.Paint();

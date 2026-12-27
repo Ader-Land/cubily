@@ -1,6 +1,7 @@
 import { randomInt, type Random } from '../../src/engine/random';
 import type { State } from '../../src/engine/types';
-import { fromCubies, permutationParity } from '../../src/puzzles/cube3/cubies';
+import { fromCubies } from '../../src/puzzles/cube3/cubies';
+import { permutationParity } from '../../src/puzzles/shared/permutations';
 import { FACE_NAMES } from '../../src/puzzles/shared/cubeFaces';
 
 function shuffled(size: number, random: Random): number[] {

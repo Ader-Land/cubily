@@ -45,10 +45,14 @@ export function buildLayers(core: PuzzleCore, families: readonly string[]): Laye
 }
 
 /**
- * Kare parmağın biraz gerisinde kalır: küpün bir kenarı boyunca sürüklemek tam çeyrek
- * tur eder. Bire bir izleseydi aynı sürükleme bazen yarım tura kaçardı.
+ * Katman parmağın biraz gerisinde kalır: yüzü bir ucundan öbür ucuna sürüklemek tam bir
+ * hamle eder. Bire bir izleseydi aynı sürükleme bazen iki hamleye kaçardı.
+ * Karede (dört hamlede başa dönen) 4 / PI, üçgende daha fazladır.
  */
-const DRAG_PER_MOTION = 4 / Math.PI;
+function dragPerMotion(order: number): number {
+  'worklet';
+  return (order * Math.tan(Math.PI / order)) / Math.PI;
+}
 
 export interface Grip {
   layer: number;
@@ -89,7 +93,7 @@ export function gripLayer(
     const match = Math.abs(dx * vx + dy * vy) / Math.sqrt(speed || 1);
     if (match > bestMatch) {
       bestMatch = match;
-      const slow = speed * DRAG_PER_MOTION;
+      const slow = speed * dragPerMotion(layers[i].order);
       best = { layer: i, x: vx / slow, y: vy / slow };
     }
   }

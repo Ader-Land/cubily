@@ -1,4 +1,5 @@
 import { seededRandom } from '../src/engine/random';
+import { puzzles } from '../src/puzzles';
 import { cube3 } from '../src/puzzles/cube3';
 import {
   BLANK,
@@ -12,6 +13,7 @@ import {
   startEntry,
   undo,
 } from '../src/puzzles/entry';
+import type { PuzzleDefinition } from '../src/puzzles/types';
 import {
   createCamera,
   DEFAULT_PITCH,
@@ -78,24 +80,30 @@ test('dolu küpte boyanan kare değişir, seçim kalkar', () => {
   expect(entry.state).not.toContain(BLANK);
 });
 
-test.each(cube3.entryFaces.map(f => [geometry.faces[f.face].id, f.face]))(
-  '%s yüzüne dönünce o yüz öne gelir, her karesine dokunulabilir',
-  (_, face) => {
-    const { yaw, pitch } = faceAngle(geometry.faces[face as number].normal);
-    const camera = createCamera(yaw, pitch, Math.sqrt(3) * 1.5, 380, 400);
-    const faces = buildFaces(geometry);
-    const own = geometry.stickers.filter(s => s.face === face);
-    for (const { index, center, normal } of own) {
-      expect(facesEye(camera, normal, center)).toBe(true);
-      const [x, y] = project(camera, center);
-      expect(stickerAt(camera, faces, x, y)).toBe(index);
-    }
-    // Giriş sırası ekrandaki okuma sırasıdır: soldan sağa, yukarıdan aşağı.
-    const at = (i: number) => project(camera, own[i].center);
-    expect(at(2)[0]).toBeGreaterThan(at(0)[0]);
-    expect(at(6)[1]).toBeGreaterThan(at(0)[1]);
-  },
-);
+const radiusOf = ({ core }: PuzzleDefinition) =>
+  Math.max(...core.geometry.stickers.flatMap(s => s.outline).map(p => Math.hypot(...p)));
+
+test.each(
+  puzzles.flatMap(puzzle =>
+    puzzle.entryFaces.map(f => [puzzle.id, puzzle.core.geometry.faces[f.face].id, puzzle, f.face] as const),
+  ),
+)('%s: %s yüzüne dönünce o yüz öne gelir, her yerine dokunulabilir', (_, __, puzzle, face) => {
+  const { stickers, faces } = puzzle.core.geometry;
+  const { yaw, pitch } = faceAngle(faces[face].normal);
+  const camera = createCamera(yaw, pitch, radiusOf(puzzle), 380, 400);
+  const mesh = buildFaces(puzzle.core.geometry);
+  const own = stickers.filter(s => s.face === face);
+  for (const { index, center, normal } of own) {
+    expect(facesEye(camera, normal, center)).toBe(true);
+    const [x, y] = project(camera, center);
+    expect(stickerAt(camera, mesh, x, y)).toBe(index);
+  }
+  // Giriş sırası ekrandaki okuma sırasıdır: her yer ya öncekinin sağında ya da altındadır.
+  const at = own.map(s => project(camera, s.center));
+  at.slice(1).forEach(([x, y], i) => {
+    expect(x > at[i][0] + 5 || y > at[i][1] + 5).toBe(true);
+  });
+});
 
 test('küpün dışına dokunmak bir şey seçmez', () => {
   const camera = createCamera(DEFAULT_YAW, DEFAULT_PITCH, 2.6, 400, 400);
@@ -108,11 +116,15 @@ test('görünüm kısa yoldan döner', () => {
   expect(nearestAngle(-0.6, 0.4)).toBeCloseTo(-0.6);
 });
 
-test('sorunlu parça, bütün çıkartmaları görünecek şekilde gösterilir', () => {
-  for (const piece of geometry.pieces) {
-    const own = piece.stickers.map(i => geometry.stickers[i]);
-    const { yaw, pitch } = pieceAngle(own.map(s => s.normal));
-    const camera = createCamera(yaw, pitch, Math.sqrt(3) * 1.5, 380, 400);
-    expect(own.every(s => facesEye(camera, s.normal, s.center))).toBe(true);
-  }
-});
+test.each(puzzles.map(p => [p.id, p] as const))(
+  '%s: sorunlu parça, bütün çıkartmaları görünecek şekilde gösterilir',
+  (_, puzzle) => {
+    const { pieces, stickers } = puzzle.core.geometry;
+    for (const piece of pieces) {
+      const own = piece.stickers.map(i => stickers[i]);
+      const { yaw, pitch } = pieceAngle(own.map(s => s.normal));
+      const camera = createCamera(yaw, pitch, radiusOf(puzzle), 380, 400);
+      expect(own.every(s => facesEye(camera, s.normal, s.center))).toBe(true);
+    }
+  },
+);

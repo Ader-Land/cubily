@@ -1,6 +1,9 @@
 import type { State } from '../../engine/types';
-import { cornerPlaces, cornerTwists, TeachingRun, whiteCorners } from '../cube3/teaching';
+import { cube3Core } from '../cube3/core';
+import { slotStickers as slotOnCube3 } from '../cube3/cubies';
+import { cornerPlaces, cornerTwists, whiteCorners } from '../cube3/teaching';
 import { FACE } from '../shared/cubeFaces';
+import { TeachingRun } from '../shared/teachingRun';
 import type { TeachingStep } from '../types';
 import { centersFrom, cube2Core, fromCube3, slotStickers, toCube3 } from './core';
 
@@ -36,9 +39,9 @@ export function solveTeachingCube2(state: State): TeachingStep[] {
   const held = cube2Core.apply(state, hold);
   // Merkezler, ilk köşeye göre bellidir; küple birlikte başa döndürülür.
   const start = toCube3(held, centersFrom(held, 'DLF'));
-  const run = new TeachingRun(start, 'cube2');
+  const run = new TeachingRun(cube3Core, start, 'cube2');
   if (hold.length > 0) {
-    run.holdFirst('whiteCorners', 'firstCorner', hold, 'DLF');
+    run.holdFirst('whiteCorners', 'firstCorner', hold, slotOnCube3('DLF'));
   }
   whiteCorners(run);
   cornerPlaces(run, true);

@@ -23,9 +23,10 @@ export interface Angle {
   pitch: number;
 }
 
+/** n x n x n küplerin bakışı. */
 export const DEFAULT_ANGLE: Angle = { yaw: DEFAULT_YAW, pitch: DEFAULT_PITCH };
-/** Sağ yüz yerine sol yüzü gösterir. */
-export const LEFT_ANGLE: Angle = { yaw: -DEFAULT_YAW, pitch: DEFAULT_PITCH };
+/** Küpü öbür yandan gösterir: sağ yüz yerine sol yüz görünür. */
+export const mirrored = ({ yaw, pitch }: Angle): Angle => ({ yaw: -yaw, pitch });
 
 function angleTowards([x, y, z]: readonly number[], tilt: number): Angle {
   const steepest = Math.PI / 2 - FACE_TILT;
