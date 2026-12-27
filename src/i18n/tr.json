@@ -329,5 +329,11 @@
     ],
     "vibrate": "Titreşim",
     "vibrateHint": "Katmanı çevirince ve küpü çözünce telefon hafifçe titrer."
+  },
+  "update": {
+    "title": "Yeni sürüm hazır",
+    "detail": "Cubily {{version}} çıktı, sende {{installed}} var. Dosya tarayıcıda iner; inince açıp kur. Kayıtların silinmez.",
+    "action": "Güncelle",
+    "later": "Sonra"
   }
 }

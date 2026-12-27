@@ -14,6 +14,7 @@ Küpleri çözen ve öğreten mobil uygulama. React Native CLI (Expo yok), TypeS
 - `src/screens/`: ekranlar. Küpe özel kod içermez, her şeyi seçili küpün paketinden alır.
 - `src/i18n/`: arayüz metinleri (`tr.json`). Ekranlara sabit metin yazılmaz.
 - `src/storage/`: ilerleme ve ayarlar.
+- `src/update/`: GitHub'daki yeni sürümü en fazla 6 saatte bir denetler ve sorar.
 
 ## Kurallar
 - Hamlelerin etkisi geometriden hesaplanır, elle permütasyon tablosu yazılmaz.
@@ -23,6 +24,7 @@ Küpleri çözen ve öğreten mobil uygulama. React Native CLI (Expo yok), TypeS
 ## Sürüm
 - Kural `docs/SURUMLEME.md` içindedir. Numara yalnızca `package.json`'da durur; yeni küp ya da özellik ARA'yı, düzeltme YAMA'yı artırır.
 - Her yeni sürüm oradaki adımlarla derlenir, etiketlenir ve GitHub'da release olarak yayınlanır.
+- Yüklü uygulamalar yeni sürümü bu release'lerden öğrenir: depo herkese açık kalmalı, etiket `vX.Y.Z`, dosya `.apk` olmalıdır.
 
 ## Komutlar
 - `npm test`, `npm run typecheck`, `npm run lint`

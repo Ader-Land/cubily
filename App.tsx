@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Navigation } from './src/navigation/Navigation';
 import { loadSaved, useSaved } from './src/storage/savedCubes';
 import { applyTheme, useTheme } from './src/theme/theme';
+import { UpdatePrompt } from './src/update/UpdatePrompt';
 
 export default function App() {
   const { colors } = useTheme();
@@ -17,7 +18,10 @@ export default function App() {
   useEffect(() => applyTheme(theme), [theme]);
   return (
     <GestureHandlerRootView style={[styles.root, { backgroundColor: colors.mat }]}>
-      <SafeAreaProvider>{ready && <Navigation />}</SafeAreaProvider>
+      <SafeAreaProvider>
+        {ready && <Navigation />}
+        {ready && <UpdatePrompt />}
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }

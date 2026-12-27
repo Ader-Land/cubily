@@ -11,12 +11,22 @@ interface ConfirmProps {
   detail: string;
   /** Onay düğmesinde yapılacak işin adı yazar. */
   action: string;
+  /** Vazgeçme düğmesinin yazısı; verilmezse "Vazgeç". */
+  dismiss?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-/** Geri alınamayan bir işten önce sorulan soru. */
-export function Confirm({ visible, title, detail, action, onConfirm, onCancel }: ConfirmProps) {
+/** Bir işten önce sorulan soru. */
+export function Confirm({
+  visible,
+  title,
+  detail,
+  action,
+  dismiss,
+  onConfirm,
+  onCancel,
+}: ConfirmProps) {
   const { colors } = useTheme();
   const { t } = useTranslation();
   return (
@@ -36,7 +46,7 @@ export function Confirm({ visible, title, detail, action, onConfirm, onCancel }:
           </Txt>
           <Txt quiet>{detail}</Txt>
           <View style={styles.actions}>
-            <Button label={t('common.cancel')} onPress={onCancel} style={styles.grow} />
+            <Button label={dismiss ?? t('common.cancel')} onPress={onCancel} style={styles.grow} />
             <Button main label={action} onPress={onConfirm} style={styles.grow} />
           </View>
         </View>

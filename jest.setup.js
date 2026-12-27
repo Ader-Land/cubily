@@ -49,3 +49,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
     },
   };
 });
+// Testler internete çıkmaz; gereken test kendi yanıtını verir.
+global.fetch = jest.fn(async () => {
+  throw new Error('Testlerde ağ yok');
+});

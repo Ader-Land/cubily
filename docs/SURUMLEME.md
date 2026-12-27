@@ -25,6 +25,18 @@ kod düzeni değiştiyse yeni sürüm çıkmaz.
 - Mağazaya çıkmadan önce uygulamaya özel imza anahtarı oluşturulur. Şimdilik APK'lar geliştirme
   anahtarıyla imzalanır. Anahtar değişince eski kurulum kaldırılmadan yenisi yüklenemez.
 
+## Uygulama içi güncelleme
+
+Uygulama açılınca ve yeniden öne gelince, en fazla 6 saatte bir, bu deponun GitHub release'lerine
+bakar (`src/update/`). Kurulu olandan yeni bir sürüm varsa güncellemeyi sorar. "Güncelle" APK'yı
+tarayıcıda indirir. "Sonra" denirse bir sonraki denetimde yeniden sorulur. Bunun çalışması için:
+
+- Depo herkese açık kalır. Gizli olursa uygulama sürümleri göremez.
+- Etiket `vX.Y.Z` biçimindedir ve release'e bir `.apk` eklidir. Biri eksikse sürüm görülmez.
+- APK hep aynı anahtarla imzalanır. Anahtar değişirse Android üstüne kurmaz.
+- Sorunlu bir sürüm yayından kaldırılırsa artık önerilmez; onu kurmuş olanlar için YAMA artırılıp
+  yeni sürüm çıkarılır.
+
 ## Yeni sürüm çıkarma
 
 1. Numarayı artır: `npm version 0.2.0 --no-git-tag-version`
