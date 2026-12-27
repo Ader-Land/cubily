@@ -20,6 +20,10 @@ Küpleri çözen ve öğreten mobil uygulama. React Native CLI (Expo yok), TypeS
 - Küp türleri tek tek eklenir: 3x3, 2x2, Pyraminx, Skewb, 4x4, 5x5-7x7, Megaminx, Square-1. Biri çözücü, renk girişi, dersler ve testleriyle bitmeden sıradakine geçilmez.
 - Uygulama adında ve mağaza adında "Rubik" kullanılmaz (tescilli marka).
 
+## Sürüm
+- Kural `docs/SURUMLEME.md` içindedir. Numara yalnızca `package.json`'da durur; yeni küp ya da özellik ARA'yı, düzeltme YAMA'yı artırır.
+- Her yeni sürüm oradaki adımlarla derlenir, etiketlenir ve GitHub'da release olarak yayınlanır.
+
 ## Komutlar
 - `npm test`, `npm run typecheck`, `npm run lint`
 - `npm run android`

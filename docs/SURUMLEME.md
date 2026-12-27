@@ -1,0 +1,39 @@
+# Sürümleme
+
+Sürüm numarası `ANA.ARA.YAMA` biçimindedir, örneğin `0.1.0`.
+
+| Bölüm | Ne zaman artar | Örnek |
+| --- | --- | --- |
+| ANA | Mağazaya ilk çıkışta `1` olur. Sonra yalnızca uygulama baştan aşağı değişince artar. | `0.8.2` → `1.0.0` |
+| ARA | Yeni bir küp türü ya da kullanıcının fark edeceği yeni bir özellik gelince artar. YAMA sıfırlanır. | 2x2 eklendi: `0.1.3` → `0.2.0` |
+| YAMA | Yalnızca hata düzeltmesi, metin ya da görünüm düzeltmesi varsa artar. | `0.2.0` → `0.2.1` |
+
+Bir sürümde hem yenilik hem düzeltme varsa büyük olan bölüm artar. Yalnızca test, belge ya da
+kod düzeni değiştiyse yeni sürüm çıkmaz.
+
+## Kurallar
+
+- Numara **tek yerde** durur: `package.json`. Android'in `versionName` ve `versionCode` değerleri
+  oradan hesaplanır, `build.gradle` içine elle yazılmaz.
+- `versionCode = ANA * 10000 + ARA * 100 + YAMA` (`0.1.0` → `100`, `1.2.3` → `10203`).
+  Bu yüzden ARA ve YAMA en fazla 99 olabilir.
+- Numara hiç geri gitmez ve yayınlanmış bir sürümün dosyası değiştirilmez. Hata çıkarsa YAMA
+  artırılıp yeni sürüm yayınlanır.
+- Yeni sürüm, bir önceki sürümün kayıtlarını (küpler, dersler, ayarlar) okuyabilmelidir.
+- Git etiketi `v` ile başlar: `v0.1.0`. Etiket, APK'nın derlendiği commit'i gösterir.
+- `1.0.0` öncesindeki sürümler GitHub'da "pre-release" olarak işaretlenir.
+- Mağazaya çıkmadan önce uygulamaya özel imza anahtarı oluşturulur. Şimdilik APK'lar geliştirme
+  anahtarıyla imzalanır. Anahtar değişince eski kurulum kaldırılmadan yenisi yüklenemez.
+
+## Yeni sürüm çıkarma
+
+1. Numarayı artır: `npm version 0.2.0 --no-git-tag-version`
+2. Kontroller hatasız geçmeli: `npm run lint`, `npm run typecheck`, `npm test`
+3. Değişikliği commit'le: `Sürüm 0.2.0`
+4. Eski çıktıları (`android/build`, `android/app/build`, `android/app/.cxx`) sil ve `android`
+   klasöründe derle:
+   `./gradlew :app:assembleRelease --no-build-cache -PreactNativeArchitectures=arm64-v8a,armeabi-v7a`
+5. APK'yı telefona eski sürümün **üstüne** kur, açılışı ve kayıtların durduğunu kontrol et.
+6. Commit'i `main`'e al, etiketle ve ikisini de gönder: `git tag -a v0.2.0 -m "Cubily 0.2.0"`
+7. GitHub'da release aç. APK'nın adı `cubily-0.2.0.apk` olur. Notlarda kullanıcının göreceği
+   yenilikler, düzeltmeler ve dosyanın SHA-256 özeti yazar.
