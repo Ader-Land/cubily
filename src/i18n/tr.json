@@ -1,0 +1,60 @@
+{
+  "colors": {
+    "white": "beyaz",
+    "red": "kırmızı",
+    "green": "yeşil",
+    "yellow": "sarı",
+    "orange": "turuncu",
+    "blue": "mavi"
+  },
+  "cube3": {
+    "name": "3x3 Küp",
+    "stages": {
+      "whiteCross": "Beyaz artı",
+      "whiteCorners": "Beyaz köşeler",
+      "middleLayer": "Orta katman",
+      "yellowCross": "Sarı artı",
+      "yellowEdges": "Sarı kenarlar",
+      "cornerPlaces": "Köşeleri yerleştir",
+      "cornerTwists": "Köşeleri çevir"
+    },
+    "steps": {
+      "holdWhiteDown": "Küpü beyaz merkez altta, sarı merkez üstte olacak şekilde tut. Çözüm boyunca böyle kalacak.",
+      "petalFromRight": "Beyaz kenar orta katta, beyazı sağa bakıyor. Üstte yeri boşken ön yüzü sola çevir; beyaz, sarı merkezin yanına çıkar.",
+      "petalFromLeft": "Beyaz kenar orta katta, beyazı sola bakıyor. Üstte yeri boşken ön yüzü sağa çevir; beyaz, sarı merkezin yanına çıkar.",
+      "petalFromBottom": "Beyaz kenar altta, beyazı aşağı bakıyor. Üstte yeri boşken ön yüzü iki kez çevir.",
+      "petalFlippedTop": "Beyaz kenar üstte ama beyazı öne bakıyor. Ön yüzü bir kez çevirip orta kata indir, sonraki adımda düzgün çıkaracağız.",
+      "petalFlippedBottom": "Beyaz kenar altta ama beyazı öne bakıyor. Ön yüzü bir kez çevirip orta kata al, sonraki adımda düzgün çıkaracağız.",
+      "petalDown": "Papatya hazır. Beyaz kenarın yan rengini aynı renkteki merkezle buluştur, sonra o yüzü iki kez çevirip beyazı alta indir.",
+      "cornerOut": "Bu beyaz köşe altta ama yanlış duruyor. Önce onu üst kata çıkarıyoruz.",
+      "cornerRight": "Köşe, gideceği yerin tam üstünde ve beyazı sağa bakıyor. Bu üç hamle onu yerine indirir.",
+      "cornerFront": "Köşe, gideceği yerin tam üstünde ve beyazı öne bakıyor. Bu üç hamle onu yerine indirir.",
+      "cornerTop": "Köşe, gideceği yerin tam üstünde ama beyazı yukarı bakıyor. Hamleler önce beyazı yana çevirir, sonra köşeyi indirir.",
+      "edgeOut": "Bu kenar orta katta ama yanlış yerde ya da ters. Önce onu üst kata çıkarıyoruz.",
+      "edgeRight": "Kenarın ön rengi merkezle aynı, üst rengi sağdaki merkezin rengi. Kenar sağa inecek.",
+      "edgeLeft": "Kenarın ön rengi merkezle aynı, üst rengi soldaki merkezin rengi. Kenar sola inecek.",
+      "crossDot": "Üstte hiçbir sarı kenar yok, yalnızca nokta var. Algoritmayı bir kez yapınca şekil değişecek.",
+      "crossCorner": "Sarı kenarlar köşe (L) şeklinde. L'nin kolları arkaya ve sola bakarken algoritmayı yap.",
+      "crossLine": "Sarı kenarlar çizgi şeklinde. Çizgi yatay dururken algoritmayı yap, sarı artı tamamlanır.",
+      "edgesAlign": "Üst katı çevir, dört kenarın yan renkleri de merkezlerle buluşsun.",
+      "edgesNeighbours": "Yan yana iki kenar merkezleriyle uyuyor. Biri arkada, biri sağda olacak şekilde tut ve algoritmayı yap.",
+      "edgesOpposite": "Karşılıklı iki kenar merkezleriyle uyuyor. Algoritmayı bir kez yap, sonra uyan kenarlar yan yana gelecek.",
+      "cornersNoneRight": "Hiçbir köşe doğru yerde değil. Algoritmayı bir kez yapınca biri yerine oturacak.",
+      "cornersOneRight": "Bu köşe doğru yerde, yönü ters olabilir. Onu sağ önde tut; algoritma diğer üç köşenin yerini değiştirir.",
+      "cornerTwist": "Sağ öndeki köşenin sarısı yukarı bakana kadar dört hamleyi {{times}} kez yap. Alt katlar bozulmuş görünecek, bu normal: son köşeyle birlikte düzelir. Küpü çevirme, yalnızca üst katı döndür.",
+      "finish": "Üst katı çevirip renkleri buluştur. Küp çözüldü!"
+    },
+    "issues": {
+      "blank": "Henüz boyanmamış {{count}} kare var.",
+      "colorCount": "{{count}} $t(colors.{{color}}) kare var, {{expected}} olmalı.",
+      "centers": "İki merkez aynı renkte. Her yüzün merkezi farklı renkte olmalı.",
+      "unknownCorner": "Bu köşedeki renkler hiçbir köşe parçasında bir arada bulunmaz.",
+      "unknownEdge": "Bu kenardaki renkler hiçbir kenar parçasında bir arada bulunmaz.",
+      "duplicateCorner": "Aynı köşe parçası iki yerde görünüyor.",
+      "duplicateEdge": "Aynı kenar parçası iki yerde görünüyor.",
+      "twistedCorner": "Bir köşe kendi yerinde dönmüş. Renkleri kontrol et; doğruysa köşeyi elinle çevirip düzeltmen gerekir.",
+      "flippedEdge": "Bir kenar ters dönmüş. Renkleri kontrol et; doğruysa kenarı söküp ters takman gerekir.",
+      "swappedPieces": "İki parça yer değiştirmiş. Renkleri kontrol et; doğruysa küp yanlış birleştirilmiş."
+    }
+  }
+}
