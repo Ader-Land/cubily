@@ -80,12 +80,22 @@ export function cubeTurnFamilies(n: number): TurnFamily[] {
   ];
 }
 
-/** Dıştaki iki katmanı birlikte çeviren geniş hamleler: Uw Rw Fw Dw Lw Bw. */
-export const wideTurnFamilies = (n: number): TurnFamily[] =>
+/** Dıştaki `depth` katmanı birlikte çeviren geniş hamleler: Uw Rw..., üç katmanda 3Uw 3Rw... */
+export const wideTurnFamilies = (n: number, depth = 2): TurnFamily[] =>
   FACES.map(({ id, normal }) => ({
-    name: `${id}w`,
+    name: `${depth > 2 ? depth : ''}${id}w`,
     axis: normal,
     order: 4,
-    from: n / 2 - 2,
+    from: n / 2 - depth,
     to: n / 2,
+  }));
+
+/** Yalnızca dıştan `depth`. katmanı çeviren hamleler: 3U 3R... */
+export const sliceTurnFamilies = (n: number, depth: number): TurnFamily[] =>
+  FACES.map(({ id, normal }) => ({
+    name: `${depth}${id}`,
+    axis: normal,
+    order: 4,
+    from: n / 2 - depth,
+    to: n / 2 - depth + 1,
   }));

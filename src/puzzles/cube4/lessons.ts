@@ -1,7 +1,7 @@
 import type { State } from '../../engine/types';
-import { ALGORITHMS as ON_CUBE3 } from '../cube3/teaching';
 import { COLOR_IDS } from '../shared/cubeFaces';
 import { createLessonKit } from '../shared/lessonKit';
+import { likeCube3Lessons } from '../shared/likeCube3Lessons';
 import type { Lesson } from '../types';
 import { cube4Core } from './core';
 import { CENTERS, slotStickers } from './pieces';
@@ -21,9 +21,6 @@ const main = kitFor('x2', CENTERS);
 
 const places = (...slots: string[]) => slots.flatMap(slotStickers);
 const FIRST_LAYER = places('DF', 'DR', 'DB', 'DL', 'DFR', 'DRB', 'DBL', 'DLF');
-const TWO_LAYERS = [...FIRST_LAYER, ...places('FR', 'RB', 'BL', 'LF')];
-/** Üst kenarların yalnızca yukarı bakan çıkartmaları. */
-const CROSS = ['UF', 'UR', 'UB', 'UL'].flatMap(slot => slotStickers(slot).slice(0, 2));
 
 function basics(): Lesson {
   const { solved } = cube4Core;
@@ -94,51 +91,17 @@ function edgePairs(): Lesson {
   ]);
 }
 
-/** Merkezler ve kenarlar bittikten sonrası: 3x3'ün adımları, dört katlı küpte. */
-function likeCube3(): Lesson {
-  const cross = main.show(places('DF', 'DR', 'DB', 'DL'));
-  const layer = main.show(FIRST_LAYER);
-  const layers = main.show(TWO_LAYERS);
-  const yellow = main.show([...TWO_LAYERS, ...CROSS]);
-  return main.lesson('likeCube3', 'cube4.lessons.likeCube3.name', layers, [
-    main.placing('cube4.examples.edgeDown', 'F2', cross, 'DF'),
-    main.placing('cube3.steps.cornerRight', ON_CUBE3.cornerRight, layer, 'DFR'),
-    main.placing('cube3.steps.edgeRight', ON_CUBE3.edgeRight, layers, 'FR'),
-    main.example('cube3.steps.crossLine', main.before(yellow, ON_CUBE3.yellowCross), ON_CUBE3.yellowCross),
-  ]);
-}
-
-function flipParity(): Lesson {
-  const moves = ALGORITHMS.flipParity;
-  const end = main.show([...TWO_LAYERS, ...CROSS]);
-  // Ters kenarın sarısı öne bakar; yan rengi bu aşamada önemsizdir.
-  const yellow = slotStickers('FU').slice(0, 2);
-  return main.lesson('flipParity', 'cube4.stages.flipParity', end, [
-    main.example('cube4.steps.flipParity', main.before(end, moves), moves, yellow),
-  ]);
-}
-
-function swapParity(): Lesson {
-  const moves = ALGORITHMS.swapParity;
-  const edges = ON_CUBE3.yellowEdges;
-  // Kenarlar yerinde, sağdaki iki köşe birbirinin yerinde.
-  const start = cube4Core.apply(
-    main.home,
-    `${moves} U ${edges} U2 ${edges} ${ON_CUBE3.cornerCycle}`,
-  );
-  const between = cube4Core.apply(start, `${moves} y`);
-  return main.lesson('swapParity', 'cube4.stages.swapParity', main.home, [
-    main.example('cube4.steps.swapParity', start, moves, places('UF', 'UB')),
-    main.example('cube4.examples.edgesAgain', between, edges, places('UF', 'UB')),
-  ]);
-}
-
 export const CUBE4_LESSONS: readonly Lesson[] = [
   basics(),
   firstCenters(),
   sideCenters(),
   edgePairs(),
-  likeCube3(),
-  flipParity(),
-  swapParity(),
+  ...likeCube3Lessons({
+    id: 'cube4',
+    core: cube4Core,
+    home: main.home,
+    kit: main,
+    slotStickers,
+    parity: ALGORITHMS,
+  }),
 ];

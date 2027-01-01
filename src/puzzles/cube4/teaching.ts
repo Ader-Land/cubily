@@ -1,18 +1,7 @@
 import { parseAlgorithm, turnToken } from '../../engine/notation';
 import type { State } from '../../engine/types';
-import { cube3Core } from '../cube3/core';
-import {
-  cornerPlaces,
-  cornerTwists,
-  holdWhiteDown,
-  middleLayer,
-  whiteCorners,
-  whiteCross,
-  yellowCross,
-  yellowEdges,
-} from '../cube3/teaching';
-import { validateCube3 } from '../cube3/validate';
 import { COLOR_IDS, FACE } from '../shared/cubeFaces';
+import { finishLikeCube3 } from '../shared/likeCube3';
 import { TeachingRun } from '../shared/teachingRun';
 import type { TeachingStep } from '../types';
 import { cube4Core } from './core';
@@ -240,20 +229,6 @@ function edgePairs(run: TeachingRun): void {
   });
 }
 
-// --- 3x3 gibi ---
-
-/** 3x3'ün aşamalarını bu küpte yapar. `stage` verilirse adımlar o aşamaya yazılır. */
-function asCube3(run: TeachingRun, play: (inner: TeachingRun) => void, stage?: string): void {
-  const inner = new TeachingRun(cube3Core, toCube3(run.state), 'cube3');
-  play(inner);
-  for (const step of inner.steps) {
-    run.add({ ...step, ...(stage && { stage }), focus: fromCube3(step.focus) });
-  }
-}
-
-const hasIssue = (run: TeachingRun, key: string) =>
-  validateCube3(toCube3(run.state)).some(issue => issue.key === key);
-
 export function solveTeachingCube4(state: State): TeachingStep[] {
   if (cube4Core.isSolved(state)) {
     return [];
@@ -264,27 +239,6 @@ export function solveTeachingCube4(state: State): TeachingStep[] {
     sideCenters(run);
   }
   edgePairs(run);
-  asCube3(run, inner => {
-    holdWhiteDown(inner);
-    whiteCross(inner);
-    whiteCorners(inner);
-    middleLayer(inner);
-  });
-  if (hasIssue(run, 'issues.flippedEdge')) {
-    const [top] = slotStickers('UF');
-    const prepare = run.find(turns('U'), s => s[top] !== YELLOW)!;
-    run.step('flipParity', 'flipParity', prepare, ALGORITHMS.flipParity, slotStickers('UF'));
-  }
-  asCube3(run, yellowCross);
-  asCube3(run, yellowEdges);
-  if (hasIssue(run, 'issues.swappedPieces')) {
-    run.step('swapParity', 'swapParity', [], ALGORITHMS.swapParity, [
-      ...slotStickers('UF'),
-      ...slotStickers('UB'),
-    ]);
-    asCube3(run, yellowEdges, 'swapParity');
-  }
-  asCube3(run, cornerPlaces);
-  asCube3(run, cornerTwists);
+  finishLikeCube3(run, { toCube3, fromCube3, slotStickers }, ALGORITHMS);
   return run.steps;
 }

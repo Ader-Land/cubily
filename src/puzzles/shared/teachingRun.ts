@@ -10,8 +10,8 @@ export const all =
   state =>
     tests.every(test => test(state));
 
-/** Hiçbir aşama bu kadar adım sürmez; sürerse çözücüde hata vardır. */
-const MAX_STEPS_PER_STAGE = 24;
+/** Hiçbir aşama bu kadar adım sürmez (7x7'nin kenarları 50'yi bulur); sürerse çözücüde hata vardır. */
+const MAX_STEPS_PER_STAGE = 100;
 
 /** Küpü adım adım çözerken yapılanları yazar. Metinler `id` bölümünden okunur. */
 export class TeachingRun {

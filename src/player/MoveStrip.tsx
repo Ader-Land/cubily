@@ -6,6 +6,8 @@ import { Txt } from '../theme/Txt';
 import { useTheme } from '../theme/theme';
 
 const TILE = 46;
+/** `3Rw2` gibi dört harfli hamlelerin geçtiği şeritte kutular hep birlikte genişler. */
+const WIDE_TILE = 62;
 const GAP = 4;
 
 interface MoveStripProps {
@@ -24,11 +26,12 @@ export function MoveStrip({ puzzle, tokens, offset, index, onSelect }: MoveStrip
   const { t } = useTranslation();
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const current = index - offset;
+  const width = tokens.some(token => token.length > 3) ? WIDE_TILE : TILE;
 
   useEffect(() => {
     // Sıradaki hamleden önceki iki hamle de görünür kalsın.
-    scroll.current?.scrollTo({ x: Math.max(0, (current - 2) * (TILE + GAP)), animated: true });
-  }, [current, offset]);
+    scroll.current?.scrollTo({ x: Math.max(0, (current - 2) * (width + GAP)), animated: true });
+  }, [current, offset, width]);
 
   return (
     <ScrollView
@@ -49,7 +52,7 @@ export function MoveStrip({ puzzle, tokens, offset, index, onSelect }: MoveStrip
             accessibilityState={{ selected: active }}
             disabled={!onSelect}
             onPress={() => onSelect?.(offset + i)}
-            style={[styles.tile, active && { backgroundColor: colors.accent }]}
+            style={[styles.tile, { width }, active && { backgroundColor: colors.accent }]}
           >
             <Txt
               variant="move"
@@ -70,7 +73,6 @@ const styles = StyleSheet.create({
   strip: { flexGrow: 0, height: TILE, marginHorizontal: -20 },
   content: { gap: GAP, paddingHorizontal: 20 },
   tile: {
-    minWidth: TILE,
     height: TILE,
     borderRadius: 10,
     alignItems: 'center',

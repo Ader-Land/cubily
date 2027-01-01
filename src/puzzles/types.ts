@@ -75,6 +75,8 @@ export interface PuzzleDefinition {
   /** Parmakla çevrilebilen katmanlar. */
   playFamilies: readonly string[];
   stages: readonly string[];
+  /** Aşama adlarının yazdığı bölüm; verilmezse küpün kendi bölümüdür. */
+  stageTexts?: string;
   /** Öğrenilme sırasıyla. */
   lessons: readonly Lesson[];
   /** Sorun yoksa boş liste. */

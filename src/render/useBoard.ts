@@ -19,7 +19,11 @@ export const OUTSIDE = -1;
 export const DROPPED = -2;
 
 export interface Board {
-  layers: readonly Layer[];
+  /**
+   * Büyük küplerde veri çoktur. Paylaşılan değerde durur ki arayüz iş parçacığında tek kopyası
+   * olsun; her işlev kendi kopyasını alsaydı ilk sürükleme onları beklerken kaybolurdu.
+   */
+  layers: SharedValue<readonly Layer[]>;
   state: SharedValue<State>;
   /** İşaretli çıkartmalar; hamlelerle birlikte yer değiştirir. */
   focus: SharedValue<readonly number[]>;
@@ -47,7 +51,8 @@ export interface Board {
  * ve renkler aynı karede değişir, küp göz kırpmaz.
  */
 export function useBoard(puzzle: PuzzleDefinition, initial: State, marked: readonly number[] = []): Board {
-  const layers = useMemo(() => buildLayers(puzzle.core, puzzle.playFamilies), [puzzle]);
+  const built = useMemo(() => buildLayers(puzzle.core, puzzle.playFamilies), [puzzle]);
+  const layers = useSharedValue<readonly Layer[]>(built);
   const state = useSharedValue<State>(initial);
   const focus = useSharedValue<readonly number[]>(marked);
   const arrow = useSharedValue<TurnShape['arrow'] | undefined>(undefined);
@@ -65,7 +70,7 @@ export function useBoard(puzzle: PuzzleDefinition, initial: State, marked: reado
       if (layer.value === NONE || turns === undefined) {
         return;
       }
-      const { order, sources } = layers[layer.value];
+      const { order, sources } = layers.value[layer.value];
       const amount = turnAmount(turns, order);
       const source = sources[amount];
       const before = state.value;
@@ -95,7 +100,7 @@ export function useBoard(puzzle: PuzzleDefinition, initial: State, marked: reado
 
     const settle = (turns: number, onDone?: (token: string) => void) => {
       'worklet';
-      const { order, tokens } = layers[layer.value];
+      const { order, tokens } = layers.value[layer.value];
       const end = (turns * 2 * Math.PI) / order;
       const token = tokens[turnAmount(turns, order)];
       target.value = turns;
@@ -130,8 +135,8 @@ export function useBoard(puzzle: PuzzleDefinition, initial: State, marked: reado
       });
 
     const turn = (token: string) => {
-      const index = layers.findIndex(l => l.tokens.includes(token));
-      const { order, tokens } = layers[index];
+      const index = built.findIndex(l => l.tokens.includes(token));
+      const { order, tokens } = built[index];
       const amount = tokens.indexOf(token);
       const turns = amount * 2 > order ? order - amount : -amount;
       scheduleOnUI(() => {
@@ -152,5 +157,5 @@ export function useBoard(puzzle: PuzzleDefinition, initial: State, marked: reado
       ...{ layers, state, focus, arrow, layer, angle, touched, grip },
       ...{ settle, finish, load, turn, point },
     };
-  }, [puzzle, layers, state, focus, arrow, layer, angle, touched, grip, target]);
+  }, [puzzle, built, layers, state, focus, arrow, layer, angle, touched, grip, target]);
 }

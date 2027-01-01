@@ -9,6 +9,7 @@ import { seededRandom } from '../src/engine/random';
 import { cube2 } from '../src/puzzles/cube2';
 import { cube3 } from '../src/puzzles/cube3';
 import { cube4 } from '../src/puzzles/cube4';
+import { fixedStickers } from '../src/puzzles/entry';
 import { pyraminx } from '../src/puzzles/pyraminx';
 import { skewb } from '../src/puzzles/skewb';
 import { PuzzlePlay } from '../src/render/PuzzlePlay';
@@ -16,6 +17,7 @@ import tr from '../src/i18n/tr.json';
 import { getSaved } from '../src/storage/savedCubes';
 import { randomCube2 } from './cube2/helpers';
 import { randomCube } from './cube3/helpers';
+import { BIG_CUBES, randomBigCube } from './bigCubes/helpers';
 import { randomCube4 } from './cube4/helpers';
 import { randomPyraminx } from './pyraminx/helpers';
 import { randomSkewb } from './skewb/helpers';
@@ -350,3 +352,40 @@ test('4x4 de aynı ekranlarda girilir, çözülür, öğretilir ve oynanır', as
   await act(async () => app.root.findByType(PuzzlePlay).props.onTurn('Rw'));
   expect(shows('1 hamle')).toBe(true);
 }, 30000);
+
+test.each(BIG_CUBES)(
+  '$n x $n de aynı ekranlarda girilir, çözülür, öğretilir ve oynanır',
+  async ({ n, cube: big, puzzle }) => {
+    const names: Record<string, string> = tr.colors;
+    // Ortası sabit küpler ekrandaki gibi tutulur, ortadaki renkler baştan dolu gelir.
+    const fixed = fixedStickers(puzzle);
+    const held = randomBigCube(big, seededRandom(15));
+    const state = ['', 'x', "x'", 'x2', 'z', "z'"]
+      .flatMap(a => ['', 'y', "y'", 'y2'].map(b => puzzle.core.apply(held, `${a} ${b}`)))
+      .find(s => s.every((c, i) => !fixed[i] || c === puzzle.core.solved[i]))!;
+    await press(`${n}x${n} Küp`);
+    await press('Küpümü çöz');
+    expect(shows(`${fixed.filter(f => !f).length} yer kaldı`)).toBe(true);
+    for (const { face } of puzzle.entryFaces) {
+      for (let i = face * n * n; i < (face + 1) * n * n; i++) {
+        if (!fixed[i]) {
+          await press(names[puzzle.colors[state[i]].id]);
+        }
+      }
+    }
+    expect(shows('Renkler tamam')).toBe(true);
+    await press('Çözümü göster');
+    await waitFor(/^\d+ hamle$/m);
+    await press('Öğretici');
+    expect(shows(tr.bigCubes.stages.firstCenters)).toBe(true);
+    expect(getSaved().cubes[puzzle.id].state).toEqual(state);
+    await press('Geri');
+    await press('Öğren');
+    expect(shows(tr.bigCubes.lessons.lastEdges.name)).toBe(true);
+    await press('Geri');
+    await press('Serbest oyna');
+    await act(async () => app.root.findByType(PuzzlePlay).props.onTurn('Rw'));
+    expect(shows('1 hamle')).toBe(true);
+  },
+  60000,
+);

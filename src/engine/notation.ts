@@ -4,8 +4,9 @@ export function turnToken(name: string, amount: number, order: number): string {
   return name + (count > 1 ? count : '') + (backwards ? "'" : '');
 }
 
+/** Hamle adı rakamla başlayabilir: `3Rw2`, adı `3Rw` olan katmanın iki dönüşüdür. */
 export function parseToken(token: string): { name: string; count: number } {
-  const match = /^([A-Za-z]+)(\d*)('?)$/.exec(token);
+  const match = /^(\d*[A-Za-z]+)(\d*)('?)$/.exec(token);
   if (!match) {
     throw new Error(`Geçersiz hamle: ${token}`);
   }

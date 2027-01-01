@@ -73,6 +73,7 @@
     "blank": "Henüz boyanmamış {{count}} yer var.",
     "colorCount": "{{count}} $t(colors.{{color}}) var, {{expected}} olmalı.",
     "centers": "İki merkez aynı renkte. Her yüzün merkezi farklı renkte olmalı.",
+    "centerCount": "İşaretli yerlerde {{count}} $t(colors.{{color}}) var. Merkezin aynı konumundaki parçalardan her renkten dört tane olur.",
     "unknownCorner": "Bu köşedeki renkler hiçbir köşe parçasında bir arada bulunmaz.",
     "unknownEdge": "Bu kenardaki renkler hiçbir kenar parçasında bir arada bulunmaz.",
     "duplicateCorner": "Aynı köşe parçası iki yerde görünüyor.",
@@ -128,6 +129,42 @@
       "Bw": "Arkadaki iki dilimi birlikte sola çevir",
       "Bw2": "Arkadaki iki dilimi birlikte iki kez çevir",
       "Bw'": "Arkadaki iki dilimi birlikte sağa çevir",
+      "3Uw": "Üstteki üç katı birlikte sola çevir",
+      "3Uw2": "Üstteki üç katı birlikte iki kez çevir",
+      "3Uw'": "Üstteki üç katı birlikte sağa çevir",
+      "3Rw": "Sağdaki üç sütunu birlikte yukarı çevir",
+      "3Rw2": "Sağdaki üç sütunu birlikte iki kez çevir",
+      "3Rw'": "Sağdaki üç sütunu birlikte aşağı çevir",
+      "3Fw": "Öndeki üç dilimi birlikte sağa çevir",
+      "3Fw2": "Öndeki üç dilimi birlikte iki kez çevir",
+      "3Fw'": "Öndeki üç dilimi birlikte sola çevir",
+      "3Dw": "Alttaki üç katı birlikte sağa çevir",
+      "3Dw2": "Alttaki üç katı birlikte iki kez çevir",
+      "3Dw'": "Alttaki üç katı birlikte sola çevir",
+      "3Lw": "Soldaki üç sütunu birlikte aşağı çevir",
+      "3Lw2": "Soldaki üç sütunu birlikte iki kez çevir",
+      "3Lw'": "Soldaki üç sütunu birlikte yukarı çevir",
+      "3Bw": "Arkadaki üç dilimi birlikte sola çevir",
+      "3Bw2": "Arkadaki üç dilimi birlikte iki kez çevir",
+      "3Bw'": "Arkadaki üç dilimi birlikte sağa çevir",
+      "3U": "Üstten üçüncü katı sola çevir",
+      "3U2": "Üstten üçüncü katı iki kez çevir",
+      "3U'": "Üstten üçüncü katı sağa çevir",
+      "3R": "Sağdan üçüncü sütunu yukarı çevir",
+      "3R2": "Sağdan üçüncü sütunu iki kez çevir",
+      "3R'": "Sağdan üçüncü sütunu aşağı çevir",
+      "3F": "Önden üçüncü dilimi sağa çevir",
+      "3F2": "Önden üçüncü dilimi iki kez çevir",
+      "3F'": "Önden üçüncü dilimi sola çevir",
+      "3D": "Alttan üçüncü katı sağa çevir",
+      "3D2": "Alttan üçüncü katı iki kez çevir",
+      "3D'": "Alttan üçüncü katı sola çevir",
+      "3L": "Soldan üçüncü sütunu aşağı çevir",
+      "3L2": "Soldan üçüncü sütunu iki kez çevir",
+      "3L'": "Soldan üçüncü sütunu yukarı çevir",
+      "3B": "Arkadan üçüncü dilimi sola çevir",
+      "3B2": "Arkadan üçüncü dilimi iki kez çevir",
+      "3B'": "Arkadan üçüncü dilimi sağa çevir",
       "x": "Küpün tamamını yukarı yuvarla",
       "x2": "Küpü ters çevir: üst alta, ön arkaya gelsin",
       "x'": "Küpün tamamını aşağı yuvarla",
@@ -603,6 +640,113 @@
       "edgeFromTop": "Yarımlardan biri soldaki yerinde, eşi üst katta. Önce üst katı ve sağ yüzü çevirip onu sağda aynı hizaya getir, sonra aynı yedi hamleyi yap.",
       "edgeCrossed": "Yarımlar solda ve sağda ama aynı hizada değil. İlk dört hamle onları aynı hizaya getirir, sonra yine aynı yedi hamle.",
       "edgeDown": "Yan yana iki yarım artık tek kenar. Yan rengini merkezle buluştur, ön yüzü iki kez çevirip beyazı alta indir.",
+      "edgesAgain": "Şimdi ön ve arkadaki kenarlar merkezleriyle uyuyor, yanlardakiler uymuyor. Sarı kenarlar algoritmasını yap ve o adımı baştan sürdür."
+    }
+  },
+  "cube5": {
+    "name": "5x5 Küp"
+  },
+  "cube6": {
+    "name": "6x6 Küp"
+  },
+  "cube7": {
+    "name": "7x7 Küp"
+  },
+  "bigCubes": {
+    "hold": "Küpü tam ortası beyaz olan yüz üstte, yeşil olan önde olacak şekilde tut.",
+    "faces": {
+      "F": "Tam ortası yeşil olan yüz sana, beyaz olan yukarı baksın.",
+      "R": "Tam ortası kırmızı olan yüz sana, beyaz olan yukarı baksın.",
+      "B": "Tam ortası mavi olan yüz sana, beyaz olan yukarı baksın.",
+      "L": "Tam ortası turuncu olan yüz sana, beyaz olan yukarı baksın.",
+      "U": "Tam ortası beyaz olan yüz sana, mavi olan yukarı baksın.",
+      "D": "Tam ortası sarı olan yüz sana, yeşil olan yukarı baksın."
+    },
+    "stages": {
+      "firstCenters": "İlk merkezler",
+      "sideCenters": "Yan merkezler",
+      "edgePairs": "Kenarları eşle",
+      "whiteCross": "Beyaz artı",
+      "whiteCorners": "Beyaz köşeler",
+      "middleLayer": "Orta katman",
+      "flipParity": "Ters kenar",
+      "yellowCross": "Sarı artı",
+      "yellowEdges": "Sarı kenarlar",
+      "swapParity": "Yer değişimi",
+      "cornerPlaces": "Köşeleri yerleştir",
+      "cornerTwists": "Köşeleri çevir"
+    },
+    "steps": {
+      "holdWhiteUp": "Sonra küpü ekrandaki gibi çevir. Beyaz merkezi üst yüzde toplayacağız.",
+      "turnOver": "Beyaz merkez tamam. Küpü ters çevir, beyaz alta geçsin. Sarı merkezi tam karşısına, üste yapacağız.",
+      "holdSides": "Beyaz ve sarı merkez tamam. Küpü yan yatır, biri sağda biri solda dursun. Şimdi üstte $t(colors.{{color}}) merkezi toplayacağız.",
+      "nextCenter": "Bu merkez de tamam. Küpü yukarı yuvarla, biten merkez arkaya geçsin. Üstte sıra $t(colors.{{color}}) merkezde.",
+      "centerBar": "İşaretli $t(colors.{{color}}) parçaları önden yukarı çıkar, üst yüzü iki kez çevirip yana al, katları geri indir. Üstteki $t(colors.{{color}}) parçalar {{count}} artar.",
+      "centerBarBottom": "İşaretli $t(colors.{{color}}) parçalar altta. Katları iki kez çevirip onları üste çıkar, üst yüzü iki kez çevir, katları geri götür. Üstteki $t(colors.{{color}}) parçalar {{count}} artar.",
+      "centerTurn": "İşaretli $t(colors.{{color}}) parçaları önden yukarı çıkar, üst yüzü bir kez çevirip yana al, katları geri indir. Üstteki $t(colors.{{color}}) parçalar {{count}} artar.",
+      "centerTurnBottom": "İşaretli $t(colors.{{color}}) parçalar altta. Katları iki kez çevirip onları üste çıkar, üst yüzü bir kez çevir, katları geri götür. Üstteki $t(colors.{{color}}) parçalar {{count}} artar.",
+      "centerSingle": "Bu yedi hamle önden yalnızca işaretli $t(colors.{{color}}) parçaları seçip üste koyar, üstün geri kalanına dokunmaz. Üstteki $t(colors.{{color}}) parçalar {{count}} artar.",
+      "centerSingleBottom": "Bu yedi hamle alttan yalnızca işaretli $t(colors.{{color}}) parçaları seçip üste koyar, üstün geri kalanına dokunmaz. Üstteki $t(colors.{{color}}) parçalar {{count}} artar.",
+      "edgeOut": "Alttaki katları çevir, aynı renkli parçalar sağ öndeki kenarda buluşsun. Kenarı üste kaldırıp sakla, yerine başka kenar insin, sonra katları geri çevir. Eşlenen parça: {{count}}.",
+      "edgeFlip": "Parça sağ öndeki kenarın ters ucuna geliyor. Alttaki katları çevir, kenarı yerinde ters döndür, katları geri çevir. Eşlenen parça: {{count}}.",
+      "edgeCycle": "Yakında kolay eş kalmadı. Bu algoritma yalnızca işaretli parçaları kenarlar arasında dolaştırır, birleşmiş kenarları ayırmaz. Eşlenen parça: {{count}}.",
+      "edgeSwap": "Üst öndeki kenarda karşılıklı iki parça birbirinin yerinde. Bu uzun algoritma onları değiştirir, öbür kenarları ayırmaz.",
+      "edgeGather": "Yalnızca iki parça yanlış ve ayrı kenarlarda duruyorlar. Bu hamleler ikisini aynı kenara toplar; yerlerini sonraki adımda değiştireceğiz.",
+      "flipParity": "Üstteki sarı kenarların sayısı tek: bu kenar ters duruyor. Yalnızca çift sayılı küplerde olur. Kenar üst önde dursun; uzun algoritma onu yerinde çevirir, alt katlara dokunmaz.",
+      "swapParity": "Kenarlar yerinde ama köşeler bildiğin algoritmayla hiç düzelmez. Yalnızca çift sayılı küplerde olur. Bu algoritma üst katın ön ve arka kenarını değiştirir, sonra sarı kenarları yeniden eşleriz."
+    },
+    "lessons": {
+      "basics": {
+        "goal": "Tek kat, geniş ve orta kat hamlelerini öğren.",
+        "first": "Büyük harf tek başınaysa yalnızca en dıştaki kat döner: U üst, D alt, R sağ, L sol, F ön, B arka. R' ters yön, R2 iki kez demek.",
+        "second": "Yanında küçük w varsa dıştaki iki kat birlikte döner. M, E ve S yalnızca tam ortadaki katı çevirir: M dikey sütun, E yatay kat, S önden arkaya ortadaki dilim.",
+        "secondLarge": "Yanında küçük w varsa dıştaki iki kat, başında 3 de varsa dıştaki üç kat birlikte döner. 3R gibi w'siz yazılırsa yalnızca dıştan üçüncü kat döner."
+      },
+      "firstCenters": {
+        "goal": "Beyaz ve sarı merkezi karşılıklı yüzlerde topla.",
+        "first": "Her yüzün tam ortasındaki parça yerinden oynamaz, yüzün rengini o belirler. Çevresindeki parçaları kendimiz toplayacağız. Önce beyazı üstte yap.",
+        "firstEven": "Bu küpte sabit merkez yok, her yüzün ortasını parça parça kendimiz kuruyoruz. Önce beyazı üstte topla.",
+        "second": "Yan yana duran parçaları birlikte taşı, son kalanları tek tek yerleştir. Beyaz bitince küpü ters çevir, aynı yolla sarıyı yap. Gri kareler şimdilik önemsiz."
+      },
+      "sideCenters": {
+        "goal": "Kalan dört merkezi sırayla tamamla.",
+        "first": "Beyaz solda, sarı sağda dursun. Aynı hamlelerle üst yüzü tek renk yap, sonra küpü yukarı yuvarla ve sıradakine geç.",
+        "second": "Yuvarladıkça üste gelen merkezlerin sırası hep aynıdır: turuncu, mavi, kırmızı, yeşil. Son merkezlere yaklaştıkça parçalar azalır, yedi hamlelik yol daha çok işe yarar."
+      },
+      "edgePairs": {
+        "goal": "Her kenarın parçalarını yan yana getir.",
+        "first": "Bir kenarın bütün parçaları aynı iki rengi taşır. Eksik parçayı alttaki katları çevirerek sağ öndeki kenara getir.",
+        "second": "Parçalar buluşunca kenarı üste kaldır, sonra katları geri çevir; merkezler böylece bozulmaz. Dış yüzleri istediğin gibi çevirebilirsin."
+      },
+      "lastEdges": {
+        "name": "Son kenarlar",
+        "goal": "Kalan birkaç parçayı, hazır kenarları ayırmadan yerleştir.",
+        "first": "Son kenarlarda üste kaldıracak boş kenar kalmaz. O zaman üç parçayı aralarında dolaştıran sekiz hamleyi kullan.",
+        "second": "En sonda yalnızca iki parça kalırsa onları aynı kenara topla ve üst öne al. Uzun algoritma ikisinin yerini değiştirir."
+      },
+      "likeCube3": {
+        "name": "3x3 gibi çöz",
+        "goal": "Merkezler ve kenarlar bitti, gerisini biliyorsun.",
+        "first": "Toplanmış merkezi tek merkez, birleşmiş kenarı tek kenar say. Artık yalnızca dış katları çevireceğiz.",
+        "second": "Adımlar 3x3'ün aynısı; ayrıntıları 3x3 derslerinde. Burada birkaçını bu küpte gör."
+      },
+      "flipParity": {
+        "goal": "Sarı artıda tek kalan kenarı düzelt.",
+        "first": "Sarı artıya gelince üstteki sarı kenarları say. Bir ya da üç taneyse bir kenar ters demektir. 3x3'te bu olamaz.",
+        "second": "Sarısı yukarı bakmayan bir kenarı üst öne al ve algoritmayı bir kez yap. Sonra sarı artıya kaldığın yerden devam et."
+      },
+      "swapParity": {
+        "goal": "Üst katta yer değiştirmiş iki parçayı düzelt.",
+        "first": "Sarı kenarlar eşlendikten sonra köşelere bak. Tam iki köşe doğru yerdeyse bu durumdasın. Hiçbiri doğru değilse köşe algoritmasını en çok iki kez yap, yine bak.",
+        "second": "Algoritma ön ve arka kenarı değiştirir. Ardından sarı kenarları yeniden eşle, köşeler artık bildiğin yolla düzelir."
+      }
+    },
+    "examples": {
+      "three": "3Rw: baştaki 3, dıştaki üç kat demek. Sağdaki üç sütunu birlikte yukarı çevir.",
+      "middle": "M': tam ortadaki sütunu tek başına yukarı çevir. Kesme işareti olmasa aşağı giderdi.",
+      "lastCenters": "Son iki merkez üstte ve önde, birer parçaları yer değiştirmiş. Aynı yedi hamle ikisini birden bitirir.",
+      "edgeFromTop": "Aynı kenar, ama parçaları henüz sağ önde değil. Önce üst katı ve ön yüzü çevirip onları sağ öne getir, sonra aynı beş hamleyi yap.",
+      "edgeDown": "Birleşmiş kenar artık tek parça gibi döner. Yan rengini merkezle buluştur, ön yüzü iki kez çevirip beyazı alta indir.",
       "edgesAgain": "Şimdi ön ve arkadaki kenarlar merkezleriyle uyuyor, yanlardakiler uymuyor. Sarı kenarlar algoritmasını yap ve o adımı baştan sürdür."
     }
   }

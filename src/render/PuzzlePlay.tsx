@@ -36,11 +36,13 @@ export function PuzzlePlay(props: PuzzlePlayProps) {
   const size = useSharedValue({ width: 0, height: 0 });
 
   const scene = useDerivedValue<Scene>(() => {
+    // Dönen katman yokken de okunur: veri ilk dokunuşta değil, ekran açılırken hazırlanır.
+    const all = layers.value;
     const turning = layer.value >= 0;
     return {
       state: state.value,
       focus: focus.value,
-      turn: turning ? { shape: layers[layer.value].shape, angle: angle.value } : undefined,
+      turn: turning ? { shape: all[layer.value].shape, angle: angle.value } : undefined,
       arrow: turning ? undefined : arrow.value,
     };
   });
@@ -75,7 +77,7 @@ export function PuzzlePlay(props: PuzzlePlayProps) {
         const camera = createCamera(yaw.value, pitch.value, radius, width, height);
         const face = faces[touched.value];
         const touch = pointOnFace(camera, face, event.x - dx, event.y - dy);
-        const next = gripLayer(camera, layers, face.center, touched.value, dx, dy, touch);
+        const next = gripLayer(camera, layers.value, face.center, touched.value, dx, dy, touch);
         if (!next) {
           return;
         }
@@ -91,7 +93,7 @@ export function PuzzlePlay(props: PuzzlePlayProps) {
       } else if (grip.value !== undefined) {
         const speed = event.velocityX * grip.value.x + event.velocityY * grip.value.y;
         grip.value = undefined;
-        settle(settleTurns(angle.value, speed, layers[layer.value].order), onTurn);
+        settle(settleTurns(angle.value, speed, layers.value[layer.value].order), onTurn);
       }
     },
     onFinalize: () => {
@@ -99,7 +101,7 @@ export function PuzzlePlay(props: PuzzlePlayProps) {
       // Sürükleme yarıda kesildiyse katman en yakın yere oturur.
       if (grip.value !== undefined) {
         grip.value = undefined;
-        settle(settleTurns(angle.value, 0, layers[layer.value].order), onTurn);
+        settle(settleTurns(angle.value, 0, layers.value[layer.value].order), onTurn);
       }
     },
     runOnJS: false,

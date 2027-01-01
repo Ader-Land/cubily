@@ -22,17 +22,23 @@ export class PuzzleCore {
     const places = new Map(geometry.stickers.map(s => [key(s.center, s.normal), s.index]));
     const turns = new Map<string, Turn>();
     for (const family of families) {
+      const { pieces, source: once } = this.buildTurn(family, places);
+      let source = once;
       for (let amount = 1; amount < family.order; amount++) {
-        const turn = this.buildTurn(family, amount, places);
-        turns.set(turn.token, turn);
+        const token = turnToken(family.name, amount, family.order);
+        const angle = (-2 * Math.PI * amount) / family.order;
+        turns.set(token, { token, family, amount, angle, pieces, source });
+        // Sonraki dönüş, bir dönüşün tekrarıdır.
+        const previous = source;
+        source = once.map(from => previous[from]);
       }
     }
     this.turns = turns;
   }
 
-  private buildTurn(family: TurnFamily, amount: number, places: Map<string, number>): Turn {
-    const token = turnToken(family.name, amount, family.order);
-    const angle = (-2 * Math.PI * amount) / family.order;
+  /** Katmanın bir dönüşünde oynayan parçalar ve çıkartmaların geldiği yerler. */
+  private buildTurn(family: TurnFamily, places: Map<string, number>) {
+    const angle = (-2 * Math.PI) / family.order;
     const { pieces, stickers } = this.geometry;
     const moving = pieces.filter(p => {
       const depth = dot(p.center, family.axis);
@@ -45,11 +51,11 @@ export class PuzzleCore {
         key(rotate(center, family.axis, angle), rotate(normal, family.axis, angle)),
       );
       if (target === undefined) {
-        throw new Error(`${token} hamlesi çıkartmaları yerlerine oturtmuyor`);
+        throw new Error(`${family.name} hamlesi çıkartmaları yerlerine oturtmuyor`);
       }
       source[target] = index;
     }
-    return { token, family, amount, angle, pieces: moving.map(p => p.index), source };
+    return { pieces: moving.map(p => p.index), source };
   }
 
   turn(token: string): Turn {

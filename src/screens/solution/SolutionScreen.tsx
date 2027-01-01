@@ -95,10 +95,10 @@ export function SolutionScreen({ navigation, route }: ScreenProps<'Solution'>) {
           accessibilityLabel={`${t('solution.stage', {
             index: stageIndex + 1,
             total: puzzle.stages.length,
-          })}, ${t(`${puzzle.id}.stages.${segment.stage}`)}`}
+          })}, ${t(`${puzzle.stageTexts ?? puzzle.id}.stages.${segment.stage}`)}`}
           style={styles.stage}
         >
-          <Txt variant="heading">{t(`${puzzle.id}.stages.${segment.stage}`)}</Txt>
+          <Txt variant="heading">{t(`${puzzle.stageTexts ?? puzzle.id}.stages.${segment.stage}`)}</Txt>
           <Tiles total={puzzle.stages.length} filled={stageIndex + 1} />
         </View>
         {hold && <Txt>{hold}</Txt>}
