@@ -6,7 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import type { PuzzleDefinition } from '../puzzles/types';
 import { createCamera, MAX_PITCH } from './camera';
 import type { Scene } from './drawPuzzle';
-import { stickerAt } from './pick';
+import { pointOnFace, stickerAt } from './pick';
 import { SceneCanvas, useMesh } from './PuzzlePicture';
 import { gripLayer, settleTurns } from './turning';
 import { type Board, OUTSIDE } from './useBoard';
@@ -73,8 +73,9 @@ export function PuzzlePlay(props: PuzzlePlayProps) {
         finish();
         const { width, height } = size.value;
         const camera = createCamera(yaw.value, pitch.value, radius, width, height);
-        const { center } = faces[touched.value];
-        const next = gripLayer(camera, layers, center, touched.value, dx, dy);
+        const face = faces[touched.value];
+        const touch = pointOnFace(camera, face, event.x - dx, event.y - dy);
+        const next = gripLayer(camera, layers, face.center, touched.value, dx, dy, touch);
         if (!next) {
           return;
         }

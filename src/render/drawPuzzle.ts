@@ -126,15 +126,17 @@ function drawArrow(
     const at = i * 3;
     visible.push(facesEye(camera, normals.slice(at, at + 3), points.slice(at, at + 3)));
   }
+  // Köşenin çevresindeki yolun tamamı görünebilir; o zaman ucu kuyruğuna değmeyen bir halka çizilir.
+  const drawn = visible.includes(false) ? count : Math.floor(count * 0.8);
   let start = 0;
-  while (start < count && (!visible[start] || visible[(start - 1 + count) % count])) {
+  while (drawn === count && start < count && (!visible[start] || visible[(start - 1 + count) % count])) {
     start++;
   }
   if (start === count) {
     return;
   }
   const run: number[] = [];
-  for (let k = 0; k < count && visible[(start + k) % count]; k++) {
+  for (let k = 0; k < drawn && visible[(start + k) % count]; k++) {
     const at = ((start + k) % count) * 3;
     run.push(points[at], points[at + 1], points[at + 2]);
   }

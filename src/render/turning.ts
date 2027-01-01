@@ -61,7 +61,13 @@ export interface Grip {
   y: number;
 }
 
-/** Çıkartmadan (dx, dy) yönüne sürükleyince dönecek katman. */
+/** Yönleri bundan az ayrılan iki katman parmak için aynıdır; dokunulan yere göre seçilir. */
+const SAME_DIRECTION = 1.08;
+
+/**
+ * Çıkartmadan (dx, dy) yönüne sürükleyince dönecek katman. `touch` parmağın bastığı nokta:
+ * iki katman da aynı yöne çekiyorsa o noktaya yakın olan döner.
+ */
 export function gripLayer(
   camera: Camera,
   layers: readonly Layer[],
@@ -69,10 +75,11 @@ export function gripLayer(
   sticker: number,
   dx: number,
   dy: number,
+  touch: readonly number[] = center,
 ): Grip | undefined {
   'worklet';
   const STEP = 0.01;
-  let best: Grip | undefined;
+  const grips: { grip: Grip; match: number; depth: number }[] = [];
   let bestMatch = 0;
   for (let i = 0; i < layers.length; i++) {
     const pull = layers[i].pull[sticker];
@@ -91,10 +98,22 @@ export function gripLayer(
     const vy = (p[3] - p[1]) / STEP;
     const speed = vx * vx + vy * vy;
     const match = Math.abs(dx * vx + dy * vy) / Math.sqrt(speed || 1);
-    if (match > bestMatch) {
-      bestMatch = match;
-      const slow = speed * dragPerMotion(layers[i].order);
-      best = { layer: i, x: vx / slow, y: vy / slow };
+    const slow = speed * dragPerMotion(layers[i].order);
+    const { axis } = layers[i].shape;
+    grips.push({
+      grip: { layer: i, x: vx / slow, y: vy / slow },
+      match,
+      depth: axis[0] * touch[0] + axis[1] * touch[1] + axis[2] * touch[2],
+    });
+    bestMatch = Math.max(bestMatch, match);
+  }
+  let best: Grip | undefined;
+  let bestDepth = -Infinity;
+  for (const { grip, match, depth } of grips) {
+    // Eşit derinlikte sıralamada önce gelen katman kazanır.
+    if (match > 0 && match * SAME_DIRECTION >= bestMatch && depth > bestDepth + 1e-6) {
+      best = grip;
+      bestDepth = depth;
     }
   }
   return best;

@@ -33,3 +33,21 @@ export function stickerAt(
   }
   return -1;
 }
+
+/** Ekrandaki noktanın, yüzün düzlemindeki karşılığı. */
+export function pointOnFace(
+  camera: Camera,
+  { normal, center }: MeshFace,
+  x: number,
+  y: number,
+): number[] {
+  'worklet';
+  const { rotation: r, eye, scale } = camera;
+  const px = (x - camera.x) / scale;
+  const py = (camera.y - y) / scale;
+  // Merkezden geçen, göze dik düzlemdeki nokta; gözden ona giden ışın yüzü keser.
+  const ray = [0, 1, 2].map(i => r[i] * px + r[i + 3] * py - eye[i]);
+  const along = (v: readonly number[]) => normal[0] * v[0] + normal[1] * v[1] + normal[2] * v[2];
+  const k = (along(center) - along(eye)) / along(ray);
+  return eye.map((e, i) => e + ray[i] * k);
+}

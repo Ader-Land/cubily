@@ -2,7 +2,7 @@ import type { Geometry, Piece, Sticker, TurnFamily } from '../../engine/types';
 import { add, scale, type Vec3 } from '../../engine/vec';
 
 /** Yüzler U R F D L B sırasındadır; `right` ve `down` yüze dışarıdan bakan kişiye göredir. */
-const FACES: readonly { id: string; normal: Vec3; right: Vec3; down: Vec3 }[] = [
+export const FACES: readonly { id: string; normal: Vec3; right: Vec3; down: Vec3 }[] = [
   { id: 'U', normal: [0, 1, 0], right: [1, 0, 0], down: [0, 0, 1] },
   { id: 'R', normal: [1, 0, 0], right: [0, 0, -1], down: [0, -1, 0] },
   { id: 'F', normal: [0, 0, 1], right: [1, 0, 0], down: [0, -1, 0] },

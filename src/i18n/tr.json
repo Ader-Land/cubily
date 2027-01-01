@@ -365,6 +365,86 @@
       }
     }
   },
+  "skewb": {
+    "name": "Skewb",
+    "hold": "Küpü ekrandaki gibi tut: aynı renkler öne ve yukarı baksın.",
+    "faces": {
+      "F": "Küpü istediğin gibi tut, sana bakan yüzün renklerini gir.",
+      "R": "Küpü sola çevir, sağ yüz sana baksın.",
+      "B": "Küpü bir kez daha sola çevir, arka yüz sana baksın.",
+      "L": "Küpü bir kez daha sola çevir, sol yüz sana baksın.",
+      "U": "Ön yüze dön, sonra üst yüzü kendine doğru eğ.",
+      "D": "Ön yüze dön, sonra küpü geriye yatır; alt yüz sana baksın."
+    },
+    "turns": {
+      "F": "Üstteki sol ön köşeyi saat yönünde çevir",
+      "F'": "Üstteki sol ön köşeyi saat yönünün tersine çevir",
+      "R": "Üstteki sağ ön köşeyi saat yönünde çevir",
+      "R'": "Üstteki sağ ön köşeyi saat yönünün tersine çevir",
+      "B": "Üstteki sağ arka köşeyi saat yönünde çevir",
+      "B'": "Üstteki sağ arka köşeyi saat yönünün tersine çevir",
+      "L": "Üstteki sol arka köşeyi saat yönünde çevir",
+      "L'": "Üstteki sol arka köşeyi saat yönünün tersine çevir",
+      "f": "Alttaki sol ön köşeyi saat yönünde çevir",
+      "f'": "Alttaki sol ön köşeyi saat yönünün tersine çevir",
+      "r": "Alttaki sağ ön köşeyi saat yönünde çevir",
+      "r'": "Alttaki sağ ön köşeyi saat yönünün tersine çevir",
+      "b": "Alttaki sağ arka köşeyi saat yönünde çevir",
+      "b'": "Alttaki sağ arka köşeyi saat yönünün tersine çevir",
+      "l": "Alttaki sol arka köşeyi saat yönünde çevir",
+      "l'": "Alttaki sol arka köşeyi saat yönünün tersine çevir"
+    },
+    "examples": {
+      "corner": "R: üstteki sağ ön köşeyi, ona karşıdan bakıyormuş gibi saat yönünde çevir. Küpün yarısı köşeyle birlikte döner.",
+      "backwards": "F': kesme işareti ters yön demek. Üstteki sol ön köşeyi saat yönünün tersine çevir.",
+      "lower": "r: küçük harf alttaki köşedir. Sağ ön köşenin altındakini çevir.",
+      "sequence": "Algoritma, sırayla yapılan hamlelerdir. Bu dörtlü Skewb'in yarısını çözer, derslerde hep onu kullanacağız."
+    },
+    "stages": {
+      "whiteCorners": "Beyaz yüz",
+      "topCorners": "Üst köşeler",
+      "centers": "Merkezler"
+    },
+    "steps": {
+      "holdWhiteDown": "Küpü çevir, beyaz merkez alta gelsin. Çözüm boyunca orada kalacak.",
+      "leftSide": "Beyaz köşe solda, beyazı sola bakar halde dursun. Son hamle onu sağ ön alta indirir.",
+      "backSide": "Beyaz köşe sağ arkada, beyazı arkaya bakar halde dursun. Son hamle onu sağ ön alta indirir.",
+      "leftFront": "Beyaz köşe solda, beyazı öne bakar halde dursun. Son üç hamle onu çevirip sağ ön alta indirir.",
+      "backRight": "Beyaz köşe sağ arkada, beyazı sağa bakar halde dursun. Son üç hamle onu çevirip sağ ön alta indirir.",
+      "leftUp": "Beyaz köşe solda, beyazı yukarı bakar halde dursun. Son dört hamlenin ilki beyazı yana alır, kalan üçü köşeyi sağ ön alta indirir.",
+      "backUp": "Beyaz köşe sağ arkada, beyazı yukarı bakar halde dursun. Son dört hamlenin ilki beyazı yana alır, kalan üçü köşeyi sağ ön alta indirir.",
+      "twistedFront": "Köşe altta kendi yerinde ama dönük. Sağ önde, beyazı öne bakar halde dursun. Son dört hamlenin ilki onu yukarı alır, kalan üçü doğru yönde indirir.",
+      "twistedRight": "Köşe altta kendi yerinde ama dönük. Sağ önde, beyazı sağa bakar halde dursun. Son dört hamlenin ilki onu yukarı alır, kalan üçü doğru yönde indirir.",
+      "cornerOut": "Bu beyaz köşe altta ama başka bir köşenin yerinde. Sağ önde dursun; son hamle onu üst kata çıkarır.",
+      "fourSideways": "Üstteki dört köşenin de sarısı yana bakıyor. Yan yana iki sarının olduğu yüz sağda dursun; dörtlü hepsini yukarı çevirir.",
+      "twoSideways": "Üstte yalnızca iki köşenin sarısı yana bakıyor. Sarısı öne bakan köşe sağ önde dursun. Dörtlüyü yapınca dört köşe de yana döner, sonra bir kez daha yapacağız.",
+      "centerCycle": "Üstteki merkezin ait olduğu yüz önde dursun. Dörtlüyü sağ önde, sonra tam karşıda sol arkada yap: üstteki merkez öne, öndeki arkaya, arkadaki üste gider.",
+      "centerSwap": "Üstteki merkezin yeri önde, arkadaki merkez ise zaten doğru. Dörtlüyü üç kez yap: üstteki ile öndeki, sağdaki ile soldaki yer değiştirir, arkadaki kalır.",
+      "centerUp": "Sarı merkez üstte ama yanlarda yanlış merkezler var. Yanlış duran biri önde dursun. Aynı sekiz hamle ön, arka ve üst merkezin yerini değiştirir, sonra yeniden bak."
+    },
+    "lessons": {
+      "basics": {
+        "goal": "Harfleri ve yönleri öğren.",
+        "first": "Skewb yüzlerinden değil köşelerinden döner. Üstteki köşeler önden başlayarak F sol ön, R sağ ön, B sağ arka, L sol arka.",
+        "second": "Harf tek başınaysa o köşeyi, ona karşıdan bakınca saat yönünde çevir. R' ters yön demek. Küçük harfler aynı köşelerin altındakileri gösterir. Aynı köşeyi üç kez çevirince başa dönersin."
+      },
+      "whiteCorners": {
+        "goal": "Beyaz merkezi alta al, dört beyaz köşeyi diz.",
+        "first": "Beyaz merkez altta dursun. Herhangi bir beyaz köşeyi alta indir, diğerlerini ona göre dizeceğiz: komşu iki köşe, aralarındaki yüzde aynı rengi gösterir.",
+        "second": "Boş yeri sağ ön alta getir. Oraya gidecek köşe üstte solda ya da sağ arkadadır; beyazının baktığı yöne göre indir. Altta yanlış yerdeyse önce R ile yukarı çıkar. Gri yerler şimdilik önemsiz."
+      },
+      "topCorners": {
+        "goal": "Üstteki dört köşenin sarısını yukarı çevir.",
+        "first": "Beyaz yüz bitince üstteki köşeler de kendiliğinden yerindedir, yalnızca dönmüş olabilirler. Hepsini tek bir dörtlüyle çevireceğiz.",
+        "second": "Dördü de yanlışsa bir kez, ikisi yanlışsa iki kez yapılır. Küpü nasıl tuttuğun önemli; sarıların baktığı yöne dikkat et."
+      },
+      "centers": {
+        "goal": "Merkezleri yerlerine gönder, küpü bitir.",
+        "first": "Köşeler bitti, yalnızca merkezler karışık. Bir yüzün rengini köşelerinden anlarsın. Aynı dörtlüyü karşılıklı iki köşede art arda yapınca üç merkez yer değiştirir.",
+        "second": "Üstteki merkez hangi yüze aitse o yüzü öne al. Arkadaki merkez yanlışsa sekiz hamleyi, doğruysa dörtlüyü üç kez yap. Sarı üstteyken yanlış kalan varsa birini öne al ve sekiz hamleyi yap."
+      }
+    }
+  },
   "play": {
     "title": "Serbest oyna",
     "shuffle": "Karıştır",

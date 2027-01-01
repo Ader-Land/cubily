@@ -95,12 +95,19 @@ function arrowPath(stickers: readonly Sticker[], turn: Turn): TurnShape['arrow']
   const { axis } = turn.family;
   const moving = new Set(turn.pieces);
   const side = stickers.filter(
-    s => moving.has(s.piece) && Math.abs(dot(s.normal, axis)) < 0.5,
+    s => moving.has(s.piece) && Math.abs(dot(s.normal, axis)) < 0.9,
   );
   const depths = side.map(s => dot(s.center, axis));
   const middle = (Math.min(...depths) + Math.max(...depths)) / 2;
   const nearest = Math.min(...depths.map(d => Math.abs(d - middle)));
-  const depth = depths.find(d => Math.abs(d - middle) < nearest + EPSILON)!;
+  const range = Math.max(...depths) - Math.min(...depths);
+  const corners = side.flatMap(s => s.outline.map(p => dot(p, axis)));
+  // Yol çıkartmaların köşesinden geçerse nereden geçtiği belirsiz kalır; biraz kaydırılır.
+  const depth = [
+    depths.find(d => Math.abs(d - middle) < nearest + EPSILON)!,
+    middle,
+    middle + range * 0.15,
+  ].find(d => corners.every(c => Math.abs(c - d) > EPSILON))!;
   const backwards = turn.amount * 2 > turn.family.order;
   const angle = angleAround(axis, backwards ? 1 : -1);
   const ring = side
