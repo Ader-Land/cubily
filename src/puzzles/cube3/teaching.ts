@@ -72,7 +72,7 @@ export function solveTeachingCube3(state: State): TeachingStep[] {
   return run.steps;
 }
 
-function holdWhiteDown(run: TeachingRun): void {
+export function holdWhiteDown(run: TeachingRun): void {
   const options = [[], ['x2'], ['x'], ["x'"], ['z'], ["z'"]];
   const prepare = run.find(options, s => center(s, FACE.D) === WHITE)!;
   if (prepare.length > 0) {
@@ -81,7 +81,7 @@ function holdWhiteDown(run: TeachingRun): void {
 }
 
 /** Önce sarı merkezin çevresine beyaz kenarları dizer (papatya), sonra yerlerine indirir. */
-function whiteCross(run: TeachingRun): void {
+export function whiteCross(run: TeachingRun): void {
   const crossDone = all(SIDES.map(f => fits(`D${f}`)));
   if (crossDone(run.state)) {
     return;
@@ -150,7 +150,7 @@ export function whiteCorners(run: TeachingRun): void {
   });
 }
 
-function middleLayer(run: TeachingRun): void {
+export function middleLayer(run: TeachingRun): void {
   const edgeFits = fits('FR');
   const goesTo =
     (side: number): Test =>
@@ -173,7 +173,7 @@ function middleLayer(run: TeachingRun): void {
   });
 }
 
-function yellowCross(run: TeachingRun): void {
+export function yellowCross(run: TeachingRun): void {
   const [back, right, front, left] = TOP_EDGES;
   const yellow = (s: State, ...places: number[]) => places.every(p => s[p] === YELLOW);
   run.repeat(
@@ -187,7 +187,7 @@ function yellowCross(run: TeachingRun): void {
   );
 }
 
-function yellowEdges(run: TeachingRun): void {
+export function yellowEdges(run: TeachingRun): void {
   const edge = Object.fromEntries(SIDES.map(f => [f, fits(`U${f}`)]));
   const done = all(Object.values(edge));
   run.repeat(done, () => {

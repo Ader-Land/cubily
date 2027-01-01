@@ -8,6 +8,7 @@ import App from '../App';
 import { seededRandom } from '../src/engine/random';
 import { cube2 } from '../src/puzzles/cube2';
 import { cube3 } from '../src/puzzles/cube3';
+import { cube4 } from '../src/puzzles/cube4';
 import { pyraminx } from '../src/puzzles/pyraminx';
 import { skewb } from '../src/puzzles/skewb';
 import { PuzzlePlay } from '../src/render/PuzzlePlay';
@@ -15,6 +16,7 @@ import tr from '../src/i18n/tr.json';
 import { getSaved } from '../src/storage/savedCubes';
 import { randomCube2 } from './cube2/helpers';
 import { randomCube } from './cube3/helpers';
+import { randomCube4 } from './cube4/helpers';
 import { randomPyraminx } from './pyraminx/helpers';
 import { randomSkewb } from './skewb/helpers';
 import { slotStickers } from '../src/puzzles/cube3/cubies';
@@ -320,5 +322,31 @@ test('Skewb de aynı ekranlarda girilir, çözülür, öğretilir ve oynanır', 
   await press('Geri');
   await press('Serbest oyna');
   await act(async () => app.root.findByType(PuzzlePlay).props.onTurn('r'));
+  expect(shows('1 hamle')).toBe(true);
+}, 30000);
+
+test('4x4 de aynı ekranlarda girilir, çözülür, öğretilir ve oynanır', async () => {
+  const state = randomCube4(seededRandom(15));
+  const names: Record<string, string> = tr.colors;
+  await press('4x4 Küp');
+  await press('Küpümü çöz');
+  expect(shows('96 yer kaldı')).toBe(true);
+  for (const { face } of cube4.entryFaces) {
+    for (const color of state.slice(face * 16, face * 16 + 16)) {
+      await press(names[cube4.colors[color].id]);
+    }
+  }
+  expect(shows('Renkler tamam')).toBe(true);
+  await press('Çözümü göster');
+  await waitFor(/^\d+ hamle$/m);
+  await press('Öğretici');
+  expect(shows(tr.cube4.stages.firstCenters)).toBe(true);
+  expect(getSaved().cubes.cube4.state).toEqual(state);
+  await press('Geri');
+  await press('Öğren');
+  expect(shows(tr.cube4.stages.swapParity)).toBe(true);
+  await press('Geri');
+  await press('Serbest oyna');
+  await act(async () => app.root.findByType(PuzzlePlay).props.onTurn('Rw'));
   expect(shows('1 hamle')).toBe(true);
 }, 30000);

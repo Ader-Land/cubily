@@ -79,3 +79,13 @@ export function cubeTurnFamilies(n: number): TurnFamily[] {
     family('z', 'F', -half),
   ];
 }
+
+/** Dıştaki iki katmanı birlikte çeviren geniş hamleler: Uw Rw Fw Dw Lw Bw. */
+export const wideTurnFamilies = (n: number): TurnFamily[] =>
+  FACES.map(({ id, normal }) => ({
+    name: `${id}w`,
+    axis: normal,
+    order: 4,
+    from: n / 2 - 2,
+    to: n / 2,
+  }));

@@ -59,6 +59,12 @@ export class TeachingRun {
     this.state = this.after([...prepare, ...moves]);
   }
 
+  /** Başka yerde hazırlanmış bir adımı ekler. */
+  add(step: TeachingStep): void {
+    this.steps.push(step);
+    this.state = this.after([...step.prepare, ...step.moves]);
+  }
+
   /** Küp verilen yöne çevrilmiş olarak başlıyorsa, çevirmeyi ilk adım olarak yazar. */
   holdFirst(stage: string, text: string, hold: readonly string[], target: readonly number[]): void {
     this.state = this.after(this.core.invert(hold));

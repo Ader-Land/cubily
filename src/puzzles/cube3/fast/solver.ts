@@ -18,7 +18,9 @@ import {
   TWIST_SIZE,
   twistOf,
 } from './coordinates';
-import { decodeBase64, type PackedTables, unpackDistances, unpackUint16 } from './packing';
+import { distancesInSteps, uint16InSteps } from '../../shared/packing';
+import { runInSlices } from '../../shared/slices';
+import type { PackedTables } from './packed';
 
 interface Tables {
   twistMoves: Uint16Array;
@@ -36,29 +38,22 @@ interface Tables {
 let cached: Tables | undefined;
 
 /** Tabloları bir kez açar. Telefonda bir iki saniye sürer; her `yield` ekrana sıra bırakır. */
-function* loadTables(): Generator<void, Tables> {
+export function* loadTables(): Generator<void, Tables> {
   if (cached) {
     return cached;
   }
   const packed: PackedTables = require('./tables.json');
-  const moves = (text: string) => unpackUint16(decodeBase64(text));
-  const distances = (text: string, length: number) => unpackDistances(decodeBase64(text), length);
-  const twistMoves = moves(packed.twistMoves);
-  const flipMoves = moves(packed.flipMoves);
-  const sliceMoves = moves(packed.sliceMoves);
+  const twistMoves = yield* uint16InSteps(packed.twistMoves);
+  const flipMoves = yield* uint16InSteps(packed.flipMoves);
+  const sliceMoves = yield* uint16InSteps(packed.sliceMoves);
   const slice4Moves = buildSlice4Moves();
   yield;
-  const cornerMoves = moves(packed.cornerMoves);
-  yield;
-  const edgeMoves = moves(packed.edgeMoves);
-  yield;
-  const twistSlice = distances(packed.twistSlice, TWIST_SIZE * SLICE_SIZE);
-  yield;
-  const flipSlice = distances(packed.flipSlice, FLIP_SIZE * SLICE_SIZE);
-  yield;
-  const cornerSlice = distances(packed.cornerSlice, PERM8_SIZE * PERM4_SIZE);
-  yield;
-  const edgeSlice = distances(packed.edgeSlice, PERM8_SIZE * PERM4_SIZE);
+  const cornerMoves = yield* uint16InSteps(packed.cornerMoves);
+  const edgeMoves = yield* uint16InSteps(packed.edgeMoves);
+  const twistSlice = yield* distancesInSteps(packed.twistSlice, TWIST_SIZE * SLICE_SIZE);
+  const flipSlice = yield* distancesInSteps(packed.flipSlice, FLIP_SIZE * SLICE_SIZE);
+  const cornerSlice = yield* distancesInSteps(packed.cornerSlice, PERM8_SIZE * PERM4_SIZE);
+  const edgeSlice = yield* distancesInSteps(packed.edgeSlice, PERM8_SIZE * PERM4_SIZE);
   cached = {
     twistMoves,
     flipMoves,
@@ -277,7 +272,7 @@ class Search {
 
 const toTokens = (moves: readonly number[]) => moves.map(m => MOVE_TOKENS[m]);
 
-function* solve(state: State, options: Partial<SearchOptions>): Generator<void, string[]> {
+export function* solveInSteps(state: State, options: Partial<SearchOptions>): Generator<void, string[]> {
   const tables = yield* loadTables();
   const search = new Search(toCubies(state), tables, { ...DEFAULTS, ...options });
   yield* search.run();
@@ -286,34 +281,16 @@ function* solve(state: State, options: Partial<SearchOptions>): Generator<void, 
 
 /** Durum önceden doğrulanmış olmalı. */
 export function solveFastSync(state: State, options: Partial<SearchOptions> = {}): string[] {
-  const steps = solve(state, options);
+  const steps = solveInSteps(state, options);
   let step = steps.next();
   while (!step.done) {
-    step = steps.next();
-  }
-  return step.value;
-}
-
-const SLICE_MS = 8;
-const pause = () => new Promise<void>(resolve => setTimeout(resolve, 0));
-
-/** Her 8 ms'de bir sırayı ekrana bırakır. */
-async function runInSlices<T>(steps: Generator<void, T>): Promise<T> {
-  await pause();
-  let since = Date.now();
-  let step = steps.next();
-  while (!step.done) {
-    if (Date.now() - since > SLICE_MS) {
-      await pause();
-      since = Date.now();
-    }
     step = steps.next();
   }
   return step.value;
 }
 
 export const solveFastAsync = (state: State, options: Partial<SearchOptions> = {}) =>
-  runInSlices(solve(state, options));
+  runInSlices(solveInSteps(state, options));
 
 export async function prepareFast(): Promise<void> {
   await runInSlices(loadTables());

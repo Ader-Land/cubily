@@ -14,7 +14,8 @@ import {
   SLICE_SIZE,
   TWIST_SIZE,
 } from './coordinates';
-import { encodeBase64, packDistances, packUint16, type PackedTables } from './packing';
+import { encodeBase64, packDistances, packUint16 } from '../../shared/packing';
+import type { PackedTables } from './packed';
 
 /** Hesabı uzun süren tabloları üretir. Uygulama bunu çalıştırmaz, hazır dosyayı okur. */
 export function buildPackedTables(): PackedTables {

@@ -1,5 +1,5 @@
 import { buildPackedTables } from '../../src/puzzles/cube3/fast/buildTables';
-import { decodeBase64, encodeBase64 } from '../../src/puzzles/cube3/fast/packing';
+import { decodeBase64, encodeBase64 } from '../../src/puzzles/shared/packing';
 
 test('gömülü tablolar güncel (değilse: npm run build:tables)', () => {
   const fresh = buildPackedTables();
